@@ -17331,6 +17331,7 @@ const useTasksStore = /* @__PURE__ */ defineStore("tasks", () => {
   const loaded = /* @__PURE__ */ ref(false);
   const subViewMemory = /* @__PURE__ */ reactive(/* @__PURE__ */ new Map());
   const nextDraft = /* @__PURE__ */ reactive(/* @__PURE__ */ new Map());
+  const nextHeadline = /* @__PURE__ */ reactive(/* @__PURE__ */ new Map());
   watch(view, (v2) => save$1("view", v2));
   watch(filter, (v2) => save$1("filter", v2));
   return {
@@ -17343,7 +17344,8 @@ const useTasksStore = /* @__PURE__ */ defineStore("tasks", () => {
     multiSelectActive,
     loaded,
     subViewMemory,
-    nextDraft
+    nextDraft,
+    nextHeadline
   };
 });
 const useProjectsStore = /* @__PURE__ */ defineStore("projects", () => {
@@ -20232,6 +20234,7 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
     const live = useLiveStore();
     const { speak: readAloud, stop: stopReadAloud } = useReadAloud();
     const msgListRef = /* @__PURE__ */ ref(null);
+    const composerRef = /* @__PURE__ */ ref(null);
     const chatId = computed(
       () => props.resource.kind === "chat" ? props.resource.chatId : ""
     );
@@ -20385,12 +20388,13 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
     });
     watch(messages, updateRaText, { deep: false });
     async function onSend(text) {
-      var _a2;
+      var _a2, _b;
       const id = chatId.value;
       if (!id || !text.trim()) return;
+      const pendingTitle = messages.value.length === 0 ? ((_a2 = composerRef.value) == null ? void 0 : _a2.newTitleValue()) ?? "" : "";
       chatStore.setMessages(id, [...messages.value, { role: "user", text, state: "pending" }]);
       await nextTick();
-      (_a2 = msgListRef.value) == null ? void 0 : _a2.jumpToLatest();
+      (_b = msgListRef.value) == null ? void 0 : _b.jumpToLatest();
       if (!agentId.value && pendingAgentId.value) {
         chatStore.setMeta(id, { agent: pendingAgentId.value, updatedAt: updatedAt.value });
       }
@@ -20405,6 +20409,7 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
         });
       } catch (_2) {
       }
+      if (pendingTitle) await onRename(pendingTitle);
       await fetchChatData();
       updateRaText();
     }
@@ -20536,6 +20541,8 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
             onPickAgent
           }, null, 8, ["chat-id", "messages", "agents-fetched", "agents", "pending-agent-id"]),
           createVNode(_sfc_main$v, {
+            ref_key: "composerRef",
+            ref: composerRef,
             "chat-id": chatId.value,
             draft: draft.value,
             "has-messages": messages.value.length > 0,
@@ -25408,7 +25415,12 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
       }
     });
     const hasDraft = computed(() => draft.value.length > 0);
-    const headlineInput = /* @__PURE__ */ ref("");
+    const headlineInput = computed({
+      get: () => tasks.nextHeadline.get(id.value) ?? "",
+      set: (v2) => {
+        if (id.value) tasks.nextHeadline.set(id.value, v2);
+      }
+    });
     const _submitLoading = /* @__PURE__ */ ref(false);
     const submitError = /* @__PURE__ */ ref(null);
     async function submit() {
@@ -25433,7 +25445,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
           return;
         }
         tasks.nextDraft.delete(id.value);
-        headlineInput.value = "";
+        tasks.nextHeadline.delete(id.value);
         emit2("submitted", id.value, data.id ?? null);
       } catch (err) {
         submitError.value = String(err.message ?? err);
@@ -25442,8 +25454,10 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
       }
     }
     function discard() {
-      if (id.value) tasks.nextDraft.delete(id.value);
-      headlineInput.value = "";
+      if (id.value) {
+        tasks.nextDraft.delete(id.value);
+        tasks.nextHeadline.delete(id.value);
+      }
       submitError.value = null;
     }
     return (_ctx, _cache) => {
@@ -25509,7 +25523,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const NextPrompt = /* @__PURE__ */ _export_sfc(_sfc_main$c, [["__scopeId", "data-v-f294d27a"]]);
+const NextPrompt = /* @__PURE__ */ _export_sfc(_sfc_main$c, [["__scopeId", "data-v-f5af7728"]]);
 const _hoisted_1$a = { class: "ev-top-row" };
 const _hoisted_2$7 = {
   role: "tablist",

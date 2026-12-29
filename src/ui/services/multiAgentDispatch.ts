@@ -1356,6 +1356,25 @@ export type SpawnNextTaskResult =
   | { ok: true; id: string; path: string; parentId: string }
   | { ok: false; error: string };
 
+// Strip one layer of YAML quoting from a scalar so derived headlines don't
+// accumulate escaped quotes across successive continuations.
+function unquoteYamlScalar(raw: string): string {
+  const v = raw.trim();
+  if (v.length >= 2 && v[0] === '"' && v[v.length - 1] === '"') {
+    return v.slice(1, -1).replace(/\\(["\\])/g, "$1").trim();
+  }
+  if (v.length >= 2 && v[0] === "'" && v[v.length - 1] === "'") {
+    return v.slice(1, -1).replace(/''/g, "'").trim();
+  }
+  return v;
+}
+
+// Derived headlines are cosmetic, so strip stray leading/trailing quotes that a
+// previously-compounded headline baked in. Internal quotes are left alone.
+function tidyDerivedHeadline(s: string): string {
+  return s.replace(/^["'\u201c\u201d\u2018\u2019\s]+|["'\u201c\u201d\u2018\u2019\s]+$/g, "");
+}
+
 export async function spawnNextTask(input: SpawnNextTaskInput): Promise<SpawnNextTaskResult> {
   const agent = (input.agent ?? "").trim();
   const taskId = (input.taskId ?? "").trim();
@@ -1414,9 +1433,16 @@ export async function spawnNextTask(input: SpawnNextTaskInput): Promise<SpawnNex
   const parentReport = ((reportMatch?.[1] ?? reportMatch?.[2] ?? "") + "").trim().replace(/^["']|["']$/g, "");
   const parentEnvelopePath = `agents/${agent}/tasks/${parentBucket}/${taskId}.yaml`;
 
-  const parentHeadline = ((/^headline:\s*(.*)$/m.exec(parentYaml)?.[1] ?? "").trim() || taskId).slice(0, 56);
+  // The YAML value is usually quoted ("UI review"), and nesting those quotes
+  // inside the derived headline compounds them on every continuation:
+  //   "UI review" -> "\"UI review\" — continue" -> "\"\\"UI review\\" — continue\" — continue"
+  // Unwrap one layer of surrounding quotes and unescape before deriving.
+  const parentHeadline = (unquoteYamlScalar(
+    (/^headline:\s*(.*)$/m.exec(parentYaml)?.[1] ?? "").trim(),
+  ) || taskId).slice(0, 56);
+  const parentHeadlineTidy = tidyDerivedHeadline(parentHeadline) || taskId;
   const headlineOverride = (input.headline ?? "").trim();
-  const childHeadline = headlineOverride || `${parentHeadline} — continue`;
+  const childHeadline = headlineOverride || `${parentHeadlineTidy} — continue`;
 
   const root = taskId.split(".")[0];
   const sessionHint = isReroute

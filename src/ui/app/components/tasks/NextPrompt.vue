@@ -27,7 +27,14 @@ const draft = computed({
 
 const hasDraft = computed(() => draft.value.length > 0);
 
-const headlineInput = ref("");
+// Mirrors `draft` above: persisted in the store, not component-local, so the
+// title survives a sub-view switch (EnvelopeView renders sub-views under v-if).
+const headlineInput = computed({
+  get: () => tasks.nextHeadline.get(id.value) ?? "",
+  set: (v: string) => {
+    if (id.value) tasks.nextHeadline.set(id.value, v);
+  },
+});
 const _submitLoading = ref(false);
 const submitError = ref<string | null>(null);
 
@@ -51,7 +58,7 @@ async function submit(): Promise<void> {
     if (!data.ok) { submitError.value = data.error ?? "spawn failed"; return; }
     // Clear draft only on success — never on blur or navigation.
     tasks.nextDraft.delete(id.value);
-    headlineInput.value = "";
+    tasks.nextHeadline.delete(id.value);
     emit("submitted", id.value, data.id ?? null);
   } catch (err) {
     submitError.value = String((err as Error).message ?? err);
@@ -61,8 +68,7 @@ async function submit(): Promise<void> {
 }
 
 function discard(): void {
-  if (id.value) tasks.nextDraft.delete(id.value);
-  headlineInput.value = "";
+  if (id.value) { tasks.nextDraft.delete(id.value); tasks.nextHeadline.delete(id.value); }
   submitError.value = null;
 }
 </script>

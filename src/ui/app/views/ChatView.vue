@@ -23,6 +23,7 @@ const live = useLiveStore();
 const { speak: readAloud, stop: stopReadAloud } = useReadAloud();
 
 const msgListRef = ref<{ jumpToLatest: () => void } | null>(null);
+const composerRef = ref<{ newTitleValue: () => string } | null>(null);
 
 const chatId = computed((): string =>
   props.resource.kind === "chat" ? props.resource.chatId : ""
@@ -228,6 +229,13 @@ async function onSend(text: string): Promise<void> {
   const id = chatId.value;
   if (!id || !text.trim()) return;
 
+  // The composer's title field only renders while the chat has no messages, and
+  // the optimistic push below ends that. Read it first or it is gone — this is
+  // the whole reason `newTitleValue` existed with no caller.
+  const pendingTitle = messages.value.length === 0
+    ? (composerRef.value?.newTitleValue() ?? "")
+    : "";
+
   // Optimistic: push the user message.
   chatStore.setMessages(id, [...messages.value, { role: "user", text, state: "pending" }]);
 
@@ -251,6 +259,9 @@ async function onSend(text: string): Promise<void> {
       body: JSON.stringify(payload),
     });
   } catch (_) {}
+
+  // Name the chat before the refetch so the server's state carries the name.
+  if (pendingTitle) await onRename(pendingTitle);
 
   // One follow-up fetch to land the server's state (no poll — step 4 brings live binding).
   await fetchChatData();
@@ -403,6 +414,7 @@ function generateChatId(): string {
       />
 
       <ChatComposer
+        ref="composerRef"
         :chat-id="chatId"
         :draft="draft"
         :has-messages="messages.length > 0"
