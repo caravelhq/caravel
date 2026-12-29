@@ -1442,6 +1442,48 @@ function doBatch(args: ParsedArgs, root: string): void {
     );
   }
 
+  // ── Every batch must declare a parent (WAL-181) ───────────────────────────
+  //
+  // A task with no parent threads on its own id (`runWorker`, multiAgent.ts:
+  // `const root = fields.parent ?? taskId`), so each unparented node starts a
+  // FRESH Claude session: the agent re-reads its CLAUDE.md, the shared rules
+  // and the brief's context from cold, every time. On 2026-12-29 a 7-node
+  // parentless batch gave Bob three separate sessions for three nodes of the
+  // same phase. That is paid for in tokens, not just tidiness.
+  //
+  // Exactly one task may be parentless — the root of a new piece of work — and
+  // that is what `task new` is for. A batch is by definition a connected set,
+  // so it always has something to hang from. There is no --force bypass:
+  // the two-call recipe below is not onerous and is always correct.
+  {
+    const perTaskParents = Object.values(tasksMap).map((raw) =>
+      raw && typeof raw === "object"
+        ? String((raw as BatchTaskSpec).parent ?? "").trim()
+        : ""
+    );
+    const hasRealParent = (p: string): boolean => p !== "" && p !== "null";
+    const everyTaskParented = perTaskParents.length > 0 && perTaskParents.every(hasRealParent);
+
+    if (!hasRealParent(defaults.parent ?? "") && !everyTaskParented) {
+      structErrors.push(
+        "batch has no parent — refusing to dispatch.\n" +
+        "    An unparented task threads on its own id, so every node starts a cold\n" +
+        "    Claude session and re-reads its whole prompt. Only ONE task may be\n" +
+        "    parentless: the root, created with `task new`.\n" +
+        "\n" +
+        "    If this batch continues existing work, add the real root id:\n" +
+        "        parent: TSK-YYYY-MM-DD-NNNN      (top level, or on every task)\n" +
+        "\n" +
+        "    If this is NEW work, dispatch the root first, then batch the rest:\n" +
+        "        caravel task new --target <agent> --yaml node1.yaml\n" +
+        "        # -> TSK-YYYY-MM-DD-NNNN\n" +
+        "        caravel task batch --yaml rest.yaml   # with parent: TSK-YYYY-MM-DD-NNNN\n" +
+        "    The batch ids then become <root>.01, <root>.02, … and each agent\n" +
+        "    resumes one warm session across all of its nodes."
+      );
+    }
+  }
+
   for (const [label, raw] of Object.entries(tasksMap)) {
     if (!raw || typeof raw !== "object") {
       structErrors.push(`task "${label}": must be an object`);
