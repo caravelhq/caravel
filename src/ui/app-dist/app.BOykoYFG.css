@@ -1109,6 +1109,42 @@
 .file-view-root[data-v-187f5cbd] { background: var(--panel, #0f1e33); border: 1px solid rgba(255,255,255,0.133);
 }
 
+/* F5: raise breadcrumb segment buttons to 44px hit targets (D5) */
+.files-crumb-btn[data-v-a95e6a0f] {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 6px;
+  /* inherit the existing .files-breadcrumb button appearance from styles.ts */
+  border: none;
+  background: transparent;
+}
+
+/* Right-side group: size + throw button, pushed to the row's right edge */
+.files-item-right[data-v-da0642f8] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Cancel the global margin-left:auto on .files-item-size that was designed for
+   direct flex children of .files-item; here it lives inside the right wrapper */
+[data-v-da0642f8] .files-item-size {
+  margin-left: 0;
+}
+
+/* F5/D5: 44px hit area on the ⇥ throw button (glyph stays 18px).
+   Rows expand to accommodate; step 3 / D5 applies desktop/mobile height fine-tuning. */
+.files-throw-btn[data-v-da0642f8] {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .pv-root[data-v-f580ba3f] {
   display: flex;
   flex-direction: column;

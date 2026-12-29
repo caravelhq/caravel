@@ -14282,18 +14282,18 @@ const useUiStore = /* @__PURE__ */ defineStore("ui", () => {
   };
 });
 const useModalsStore = /* @__PURE__ */ defineStore("modals", () => ({ topId: /* @__PURE__ */ ref(null) }));
-const _hoisted_1$J = ["data-size"];
-const _hoisted_2$D = {
+const _hoisted_1$M = ["data-size"];
+const _hoisted_2$H = {
   key: 0,
   class: "base-modal-head"
 };
-const _hoisted_3$z = { class: "base-modal-title" };
-const _hoisted_4$w = { class: "base-modal-body" };
-const _hoisted_5$s = {
+const _hoisted_3$C = { class: "base-modal-title" };
+const _hoisted_4$y = { class: "base-modal-body" };
+const _hoisted_5$u = {
   key: 0,
   class: "base-modal-footer base-modal-footer--done"
 };
-const _sfc_main$N = /* @__PURE__ */ defineComponent({
+const _sfc_main$Q = /* @__PURE__ */ defineComponent({
   __name: "BaseModal",
   props: {
     open: { type: Boolean },
@@ -14385,8 +14385,8 @@ const _sfc_main$N = /* @__PURE__ */ defineComponent({
           }, ["stop"]))
         }, [
           renderSlot(_ctx.$slots, "header", {}, () => [
-            __props.title ? (openBlock(), createElementBlock("div", _hoisted_2$D, [
-              createBaseVNode("span", _hoisted_3$z, toDisplayString(__props.title), 1),
+            __props.title ? (openBlock(), createElementBlock("div", _hoisted_2$H, [
+              createBaseVNode("span", _hoisted_3$C, toDisplayString(__props.title), 1),
               __props.dismissible ? (openBlock(), createElementBlock("button", {
                 key: 0,
                 class: "base-modal-close",
@@ -14400,11 +14400,11 @@ const _sfc_main$N = /* @__PURE__ */ defineComponent({
               }, "×")) : createCommentVNode("", true)
             ])) : createCommentVNode("", true)
           ]),
-          createBaseVNode("div", _hoisted_4$w, [
+          createBaseVNode("div", _hoisted_4$y, [
             renderSlot(_ctx.$slots, "default")
           ]),
           renderSlot(_ctx.$slots, "footer", {}, () => [
-            __props.dismissible ? (openBlock(), createElementBlock("div", _hoisted_5$s, [
+            __props.dismissible ? (openBlock(), createElementBlock("div", _hoisted_5$u, [
               createBaseVNode("button", {
                 class: "base-modal-done-btn",
                 type: "button",
@@ -14413,18 +14413,18 @@ const _sfc_main$N = /* @__PURE__ */ defineComponent({
             ])) : createCommentVNode("", true)
           ])
         ], 544)
-      ], 40, _hoisted_1$J);
+      ], 40, _hoisted_1$M);
     };
   }
 });
-const _hoisted_1$I = { class: "setting-item" };
-const _hoisted_2$C = { class: "setting-main" };
-const _hoisted_3$y = { class: "settings-label" };
-const _hoisted_4$v = {
+const _hoisted_1$L = { class: "setting-item" };
+const _hoisted_2$G = { class: "setting-main" };
+const _hoisted_3$B = { class: "settings-label" };
+const _hoisted_4$x = {
   key: 0,
   class: "settings-meta"
 };
-const _sfc_main$M = /* @__PURE__ */ defineComponent({
+const _sfc_main$P = /* @__PURE__ */ defineComponent({
   __name: "SettingRow",
   props: {
     label: {},
@@ -14432,10 +14432,10 @@ const _sfc_main$M = /* @__PURE__ */ defineComponent({
   },
   setup(__props) {
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$I, [
-        createBaseVNode("div", _hoisted_2$C, [
-          createBaseVNode("div", _hoisted_3$y, toDisplayString(__props.label), 1),
-          __props.meta !== void 0 ? (openBlock(), createElementBlock("div", _hoisted_4$v, toDisplayString(__props.meta), 1)) : createCommentVNode("", true),
+      return openBlock(), createElementBlock("div", _hoisted_1$L, [
+        createBaseVNode("div", _hoisted_2$G, [
+          createBaseVNode("div", _hoisted_3$B, toDisplayString(__props.label), 1),
+          __props.meta !== void 0 ? (openBlock(), createElementBlock("div", _hoisted_4$x, toDisplayString(__props.meta), 1)) : createCommentVNode("", true),
           renderSlot(_ctx.$slots, "extra")
         ]),
         renderSlot(_ctx.$slots, "default")
@@ -14443,15 +14443,15 @@ const _sfc_main$M = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$H = { class: "settings-stack" };
-const _hoisted_2$B = { class: "setting-actions" };
-const _hoisted_3$x = ["disabled"];
-const _hoisted_4$u = {
+const _hoisted_1$K = { class: "settings-stack" };
+const _hoisted_2$F = { class: "setting-actions" };
+const _hoisted_3$A = ["disabled"];
+const _hoisted_4$w = {
   id: "build-id",
   class: "build-id-mono"
 };
-const _hoisted_5$r = ["innerHTML"];
-const _sfc_main$L = /* @__PURE__ */ defineComponent({
+const _hoisted_5$t = ["innerHTML"];
+const _sfc_main$O = /* @__PURE__ */ defineComponent({
   __name: "SettingsModal",
   setup(__props) {
     const ui = useUiStore();
@@ -14599,7 +14599,7 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
     }
     return (_ctx, _cache) => {
       return openBlock(), createElementBlock(Fragment, null, [
-        createVNode(_sfc_main$N, {
+        createVNode(_sfc_main$Q, {
           id: "settings-modal",
           open: unref(ui).settingsOpen,
           onClose: _cache[2] || (_cache[2] = ($event) => unref(ui).settingsOpen = false),
@@ -14607,13 +14607,13 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
           title: "Settings"
         }, {
           default: withCtx(() => [
-            createBaseVNode("div", _hoisted_1$H, [
-              createVNode(_sfc_main$M, {
+            createBaseVNode("div", _hoisted_1$K, [
+              createVNode(_sfc_main$P, {
                 label: "💓 Heartbeat",
                 meta: hbInfo.value
               }, {
                 default: withCtx(() => [
-                  createBaseVNode("div", _hoisted_2$B, [
+                  createBaseVNode("div", _hoisted_2$F, [
                     createBaseVNode("button", {
                       class: "hb-config",
                       id: "hb-config",
@@ -14626,12 +14626,12 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
                       type: "button",
                       disabled: hbBusy.value,
                       onClick: toggleHb
-                    }, toDisplayString(hbToggleText.value), 11, _hoisted_3$x)
+                    }, toDisplayString(hbToggleText.value), 11, _hoisted_3$A)
                   ])
                 ]),
                 _: 1
               }, 8, ["meta"]),
-              createVNode(_sfc_main$M, {
+              createVNode(_sfc_main$P, {
                 label: "🕒 Clock",
                 meta: clockInfo.value
               }, {
@@ -14645,7 +14645,7 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }, 8, ["meta"]),
-              createVNode(_sfc_main$M, {
+              createVNode(_sfc_main$P, {
                 label: "🔗 GitHub Banner",
                 meta: "Star on GitHub header bar"
               }, {
@@ -14659,7 +14659,7 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }),
-              createVNode(_sfc_main$M, {
+              createVNode(_sfc_main$P, {
                 label: "🐞 Debug",
                 meta: "Show chat thread/session ids"
               }, {
@@ -14673,7 +14673,7 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }),
-              createVNode(_sfc_main$M, {
+              createVNode(_sfc_main$P, {
                 label: "🎙️ Voice — STT",
                 meta: sttMeta.value
               }, {
@@ -14687,7 +14687,7 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }, 8, ["meta"]),
-              createVNode(_sfc_main$M, {
+              createVNode(_sfc_main$P, {
                 label: "🎙️ Mic (STT)",
                 meta: "Dictate and voice chat"
               }, {
@@ -14701,7 +14701,7 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }),
-              createVNode(_sfc_main$M, {
+              createVNode(_sfc_main$P, {
                 label: "🔊 Speaker (TTS)",
                 meta: "Read aloud and voice replies"
               }, {
@@ -14722,16 +14722,16 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }),
-              createVNode(_sfc_main$M, {
+              createVNode(_sfc_main$P, {
                 label: "🔖 Build",
                 meta: "Stamp for bug reports"
               }, {
                 default: withCtx(() => [
-                  createBaseVNode("span", _hoisted_4$u, toDisplayString(buildId.value || "—"), 1)
+                  createBaseVNode("span", _hoisted_4$w, toDisplayString(buildId.value || "—"), 1)
                 ]),
                 _: 1
               }),
-              createVNode(_sfc_main$M, {
+              createVNode(_sfc_main$P, {
                 label: "🧾 Advanced",
                 meta: "Technical runtime and JSON files"
               }, {
@@ -14750,7 +14750,7 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
           _: 1
         }, 8, ["open"]),
         (openBlock(), createBlock(Teleport, { to: "body" }, [
-          createVNode(_sfc_main$N, {
+          createVNode(_sfc_main$Q, {
             id: "info-modal",
             open: unref(ui).infoOpen,
             onClose: _cache[3] || (_cache[3] = ($event) => unref(ui).infoOpen = false),
@@ -14762,7 +14762,7 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
                 id: "info-body",
                 class: "info-body",
                 innerHTML: infoHtml.value
-              }, null, 8, _hoisted_5$r)
+              }, null, 8, _hoisted_5$t)
             ]),
             _: 1
           }, 8, ["open"])
@@ -14771,25 +14771,25 @@ const _sfc_main$L = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$G = {
+const _hoisted_1$J = {
   class: "hb-field",
   for: "hb-interval-input"
 };
-const _hoisted_2$A = ["disabled"];
-const _hoisted_3$w = {
+const _hoisted_2$E = ["disabled"];
+const _hoisted_3$z = {
   class: "hb-field",
   for: "hb-prompt-input"
 };
-const _hoisted_4$t = ["disabled"];
-const _hoisted_5$q = { class: "hb-actions" };
-const _hoisted_6$o = {
+const _hoisted_4$v = ["disabled"];
+const _hoisted_5$s = { class: "hb-actions" };
+const _hoisted_6$p = {
   class: "hb-status",
   id: "hb-modal-status"
 };
-const _hoisted_7$j = { class: "hb-buttons" };
-const _hoisted_8$i = ["disabled"];
+const _hoisted_7$k = { class: "hb-buttons" };
+const _hoisted_8$j = ["disabled"];
 const _hoisted_9$i = ["disabled"];
-const _sfc_main$K = /* @__PURE__ */ defineComponent({
+const _sfc_main$N = /* @__PURE__ */ defineComponent({
   __name: "HeartbeatBar",
   setup(__props) {
     const ui = useUiStore();
@@ -14853,7 +14853,7 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
       }
     }
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$N, {
+      return openBlock(), createBlock(_sfc_main$Q, {
         id: "hb-modal",
         open: unref(ui).hbModalOpen,
         onClose: close,
@@ -14866,7 +14866,7 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
             id: "hb-form",
             onSubmit: save2
           }, [
-            createBaseVNode("label", _hoisted_1$G, [
+            createBaseVNode("label", _hoisted_1$J, [
               _cache[2] || (_cache[2] = createBaseVNode("span", { class: "hb-label" }, "Interval (minutes)", -1)),
               withDirectives(createBaseVNode("input", {
                 class: "hb-input",
@@ -14878,7 +14878,7 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
                 required: "",
                 "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => interval.value = $event),
                 disabled: busy.value
-              }, null, 8, _hoisted_2$A), [
+              }, null, 8, _hoisted_2$E), [
                 [
                   vModelText,
                   interval.value,
@@ -14887,7 +14887,7 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
                 ]
               ])
             ]),
-            createBaseVNode("label", _hoisted_3$w, [
+            createBaseVNode("label", _hoisted_3$z, [
               _cache[3] || (_cache[3] = createBaseVNode("span", { class: "hb-label" }, "Custom prompt", -1)),
               withDirectives(createBaseVNode("textarea", {
                 class: "hb-textarea",
@@ -14896,20 +14896,20 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
                 required: "",
                 "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => prompt.value = $event),
                 disabled: busy.value
-              }, null, 8, _hoisted_4$t), [
+              }, null, 8, _hoisted_4$v), [
                 [vModelText, prompt.value]
               ])
             ]),
-            createBaseVNode("div", _hoisted_5$q, [
-              createBaseVNode("div", _hoisted_6$o, toDisplayString(status.value), 1),
-              createBaseVNode("div", _hoisted_7$j, [
+            createBaseVNode("div", _hoisted_5$s, [
+              createBaseVNode("div", _hoisted_6$p, toDisplayString(status.value), 1),
+              createBaseVNode("div", _hoisted_7$k, [
                 createBaseVNode("button", {
                   class: "hb-btn ghost",
                   id: "hb-cancel-btn",
                   type: "button",
                   disabled: busy.value,
                   onClick: close
-                }, "Cancel", 8, _hoisted_8$i),
+                }, "Cancel", 8, _hoisted_8$j),
                 createBaseVNode("button", {
                   class: "hb-btn solid",
                   id: "hb-save-btn",
@@ -14925,22 +14925,22 @@ const _sfc_main$K = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$F = { class: "audio-action-card" };
-const _hoisted_2$z = {
+const _hoisted_1$I = { class: "audio-action-card" };
+const _hoisted_2$D = {
   key: 0,
   class: "audio-player-resume"
 };
-const _hoisted_3$v = { class: "audio-player-resume-msg" };
-const _hoisted_4$s = { class: "audio-player-resume-btns" };
-const _hoisted_5$p = { class: "audio-player-progress" };
-const _hoisted_6$n = { class: "audio-player-bar-wrap" };
-const _hoisted_7$i = { class: "audio-player-counter" };
-const _hoisted_8$h = { class: "audio-player-transcript" };
+const _hoisted_3$y = { class: "audio-player-resume-msg" };
+const _hoisted_4$u = { class: "audio-player-resume-btns" };
+const _hoisted_5$r = { class: "audio-player-progress" };
+const _hoisted_6$o = { class: "audio-player-bar-wrap" };
+const _hoisted_7$j = { class: "audio-player-counter" };
+const _hoisted_8$i = { class: "audio-player-transcript" };
 const _hoisted_9$h = ["data-idx", "onClick"];
 const _hoisted_10$e = { class: "audio-player-controls" };
 const _hoisted_11$d = ["disabled"];
 const _hoisted_12$c = ["disabled"];
-const _sfc_main$J = /* @__PURE__ */ defineComponent({
+const _sfc_main$M = /* @__PURE__ */ defineComponent({
   __name: "AudioModal",
   setup(__props) {
     const ui = useUiStore();
@@ -14953,7 +14953,7 @@ const _sfc_main$J = /* @__PURE__ */ defineComponent({
     const skipFwdDisabled = computed(() => current.value >= total.value - 1);
     const hasPlayer = computed(() => !ui.raShowResume && total.value > 0);
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$N, {
+      return openBlock(), createBlock(_sfc_main$Q, {
         open: unref(ui).audioModalOpen,
         onClose: _cache[5] || (_cache[5] = ($event) => unref(ui).raStop()),
         size: "sm",
@@ -14965,10 +14965,10 @@ const _sfc_main$J = /* @__PURE__ */ defineComponent({
           ], -1)
         ])]),
         default: withCtx(() => [
-          createBaseVNode("div", _hoisted_1$F, [
-            unref(ui).raShowResume ? (openBlock(), createElementBlock("div", _hoisted_2$z, [
-              createBaseVNode("div", _hoisted_3$v, " Resume from chunk " + toDisplayString(unref(ui).raResumeIndex + 1) + " of " + toDisplayString(total.value) + "? ", 1),
-              createBaseVNode("div", _hoisted_4$s, [
+          createBaseVNode("div", _hoisted_1$I, [
+            unref(ui).raShowResume ? (openBlock(), createElementBlock("div", _hoisted_2$D, [
+              createBaseVNode("div", _hoisted_3$y, " Resume from chunk " + toDisplayString(unref(ui).raResumeIndex + 1) + " of " + toDisplayString(total.value) + "? ", 1),
+              createBaseVNode("div", _hoisted_4$u, [
                 createBaseVNode("button", {
                   class: "audio-player-resume-btn is-restart",
                   type: "button",
@@ -14982,16 +14982,16 @@ const _sfc_main$J = /* @__PURE__ */ defineComponent({
               ])
             ])) : createCommentVNode("", true),
             hasPlayer.value ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-              createBaseVNode("div", _hoisted_5$p, [
-                createBaseVNode("div", _hoisted_6$n, [
+              createBaseVNode("div", _hoisted_5$r, [
+                createBaseVNode("div", _hoisted_6$o, [
                   createBaseVNode("div", {
                     class: "audio-player-bar",
                     style: normalizeStyle({ width: progressPct.value + "%" })
                   }, null, 4)
                 ]),
-                createBaseVNode("div", _hoisted_7$i, toDisplayString(current.value + 1) + " / " + toDisplayString(total.value), 1)
+                createBaseVNode("div", _hoisted_7$j, toDisplayString(current.value + 1) + " / " + toDisplayString(total.value), 1)
               ]),
-              createBaseVNode("div", _hoisted_8$h, [
+              createBaseVNode("div", _hoisted_8$i, [
                 (openBlock(true), createElementBlock(Fragment, null, renderList(unref(ui).raChunks, (chunk, i) => {
                   return openBlock(), createElementBlock("p", {
                     key: i,
@@ -15217,8 +15217,8 @@ function useDictation() {
     stream == null ? void 0 : stream.getTracks().forEach((t) => t.stop());
   });
 }
-const _hoisted_1$E = ["disabled"];
-const _sfc_main$I = /* @__PURE__ */ defineComponent({
+const _hoisted_1$H = ["disabled"];
+const _sfc_main$L = /* @__PURE__ */ defineComponent({
   __name: "GlobalMic",
   setup(__props) {
     const ui = useUiStore();
@@ -15237,7 +15237,7 @@ const _sfc_main$I = /* @__PURE__ */ defineComponent({
         onClick: triggerMic
       }, [..._cache[0] || (_cache[0] = [
         createBaseVNode("i", { class: "fa-solid fa-microphone" }, null, -1)
-      ])], 8, _hoisted_1$E);
+      ])], 8, _hoisted_1$H);
     };
   }
 });
@@ -15456,23 +15456,23 @@ function useGlobalReadAloud() {
   }
   return { doReadAloud, stopReadAloud: stopPlayback };
 }
-const _hoisted_1$D = ["hidden"];
-const _hoisted_2$y = ["hidden"];
-const _hoisted_3$u = ["title", "aria-label", "hidden", "disabled"];
-const _hoisted_4$r = {
+const _hoisted_1$G = ["hidden"];
+const _hoisted_2$C = ["hidden"];
+const _hoisted_3$x = ["title", "aria-label", "hidden", "disabled"];
+const _hoisted_4$t = {
   key: 0,
   class: "fa-solid fa-spinner fa-spin"
 };
-const _hoisted_5$o = {
+const _hoisted_5$q = {
   key: 1,
   class: "fa-solid fa-stop"
 };
-const _hoisted_6$m = {
+const _hoisted_6$n = {
   key: 2,
   class: "fa-solid fa-headphones"
 };
-const _hoisted_7$h = ["hidden"];
-const _sfc_main$H = /* @__PURE__ */ defineComponent({
+const _hoisted_7$i = ["hidden"];
+const _sfc_main$K = /* @__PURE__ */ defineComponent({
   __name: "GlobalSpeaker",
   setup(__props) {
     const ui = useUiStore();
@@ -15481,7 +15481,7 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
     const { doReadAloud } = useGlobalReadAloud();
     const onChat = computed(() => {
       const ref2 = ws.focusedActiveRef;
-      return (ref2 == null ? void 0 : ref2.kind) === "legacy" && ref2.page === "chat";
+      return (ref2 == null ? void 0 : ref2.kind) === "chat";
     });
     const raDisabled = computed(() => ui.raText === null || ui.raState === "loading");
     const raTitle = computed(() => ui.raState === "playing" ? "Stop reading" : "Read to me");
@@ -15507,7 +15507,7 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
           onClick: openVoiceMode
         }, [..._cache[1] || (_cache[1] = [
           createBaseVNode("i", { class: "fa-solid fa-walkie-talkie" }, null, -1)
-        ])], 8, _hoisted_1$D),
+        ])], 8, _hoisted_1$G),
         createBaseVNode("button", {
           id: "global-voice-task",
           class: "global-voice-task",
@@ -15518,7 +15518,7 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
           onClick: openTaskCreator
         }, [..._cache[2] || (_cache[2] = [
           createBaseVNode("i", { class: "fa-solid fa-list-check" }, null, -1)
-        ])], 8, _hoisted_2$y),
+        ])], 8, _hoisted_2$C),
         createBaseVNode("button", {
           id: "global-read-aloud",
           class: normalizeClass(["global-read-aloud", { "is-playing": unref(ui).raState === "playing" }]),
@@ -15530,8 +15530,8 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
           onClick: _cache[0] || (_cache[0] = //@ts-ignore
           (...args) => unref(doReadAloud) && unref(doReadAloud)(...args))
         }, [
-          unref(ui).raState === "loading" ? (openBlock(), createElementBlock("i", _hoisted_4$r)) : unref(ui).raState === "playing" ? (openBlock(), createElementBlock("i", _hoisted_5$o)) : (openBlock(), createElementBlock("i", _hoisted_6$m))
-        ], 10, _hoisted_3$u),
+          unref(ui).raState === "loading" ? (openBlock(), createElementBlock("i", _hoisted_4$t)) : unref(ui).raState === "playing" ? (openBlock(), createElementBlock("i", _hoisted_5$q)) : (openBlock(), createElementBlock("i", _hoisted_6$n))
+        ], 10, _hoisted_3$x),
         createBaseVNode("button", {
           id: "global-speaker",
           class: "global-speaker",
@@ -15542,7 +15542,7 @@ const _sfc_main$H = /* @__PURE__ */ defineComponent({
           onClick: toggleSpeaker
         }, [..._cache[3] || (_cache[3] = [
           createBaseVNode("i", { class: "fa-solid fa-volume-xmark" }, null, -1)
-        ])], 8, _hoisted_7$h)
+        ])], 8, _hoisted_7$i)
       ], 64);
     };
   }
@@ -15771,26 +15771,26 @@ const useLiveStore = /* @__PURE__ */ defineStore("live", () => {
   connect();
   return { entries, bind, unbind, entry, prefetch, connect, disconnect };
 });
-const _hoisted_1$C = { class: "dock-shell" };
-const _hoisted_2$x = {
+const _hoisted_1$F = { class: "dock-shell" };
+const _hoisted_2$B = {
   class: "side-bubble",
   id: "jobs-bubble",
   "aria-live": "polite"
 };
-const _hoisted_3$t = { class: "side-value" };
-const _hoisted_4$q = {
+const _hoisted_3$w = { class: "side-value" };
+const _hoisted_4$s = {
   class: "side-bubble",
   id: "tasks-bubble",
   "aria-live": "polite"
 };
-const _hoisted_5$n = { class: "side-value" };
-const _hoisted_6$l = {
+const _hoisted_5$p = { class: "side-value" };
+const _hoisted_6$m = {
   class: "dock",
   id: "dock",
   "aria-live": "polite"
 };
-const _hoisted_7$g = { id: "dock-pills" };
-const _hoisted_8$g = { class: "pill-label" };
+const _hoisted_7$h = { id: "dock-pills" };
+const _hoisted_8$h = { class: "pill-label" };
 const _hoisted_9$g = { class: "pill-icon" };
 const _hoisted_10$d = { class: "pill-value" };
 const _hoisted_11$c = {
@@ -15799,7 +15799,7 @@ const _hoisted_11$c = {
   "aria-live": "polite"
 };
 const _hoisted_12$b = { class: "side-value" };
-const _sfc_main$G = /* @__PURE__ */ defineComponent({
+const _sfc_main$J = /* @__PURE__ */ defineComponent({
   __name: "StatusDock",
   setup(__props) {
     const live = useLiveStore();
@@ -15881,28 +15881,28 @@ const _sfc_main$G = /* @__PURE__ */ defineComponent({
       return out;
     });
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$C, [
-        createBaseVNode("aside", _hoisted_2$x, [
+      return openBlock(), createElementBlock("div", _hoisted_1$F, [
+        createBaseVNode("aside", _hoisted_2$B, [
           _cache[0] || (_cache[0] = createBaseVNode("div", { class: "side-icon" }, "🗂️", -1)),
-          createBaseVNode("div", _hoisted_3$t, toDisplayString(jobsCount.value), 1),
+          createBaseVNode("div", _hoisted_3$w, toDisplayString(jobsCount.value), 1),
           _cache[1] || (_cache[1] = createBaseVNode("div", { class: "side-label" }, "Jobs", -1))
         ]),
-        createBaseVNode("aside", _hoisted_4$q, [
+        createBaseVNode("aside", _hoisted_4$s, [
           _cache[2] || (_cache[2] = createBaseVNode("div", { class: "side-icon" }, "📋", -1)),
-          createBaseVNode("div", _hoisted_5$n, toDisplayString(tasksCount.value), 1),
+          createBaseVNode("div", _hoisted_5$p, toDisplayString(tasksCount.value), 1),
           _cache[3] || (_cache[3] = createBaseVNode("div", { class: "side-label" }, "Tasks", -1))
         ]),
-        createBaseVNode("footer", _hoisted_6$l, [
-          createVNode(_sfc_main$H),
+        createBaseVNode("footer", _hoisted_6$m, [
+          createVNode(_sfc_main$K),
           _cache[4] || (_cache[4] = createBaseVNode("div", { class: "dock-spacer" }, null, -1)),
-          createVNode(_sfc_main$I),
-          createBaseVNode("div", _hoisted_7$g, [
+          createVNode(_sfc_main$L),
+          createBaseVNode("div", _hoisted_7$h, [
             (openBlock(true), createElementBlock(Fragment, null, renderList(pills.value, (pill) => {
               return openBlock(), createElementBlock("div", {
                 key: pill.label,
                 class: normalizeClass(["pill", pill.cls])
               }, [
-                createBaseVNode("div", _hoisted_8$g, [
+                createBaseVNode("div", _hoisted_8$h, [
                   createBaseVNode("span", _hoisted_9$g, toDisplayString(pill.icon), 1),
                   createTextVNode(toDisplayString(pill.label), 1)
                 ]),
@@ -16072,17 +16072,17 @@ const useChatStore = /* @__PURE__ */ defineStore("chat", () => {
     setLastActivatedChat
   };
 });
-const _hoisted_1$B = {
+const _hoisted_1$E = {
   class: "voice-mode-overlay",
   role: "dialog",
   "aria-modal": "true",
   "aria-live": "polite"
 };
-const _hoisted_2$w = ["innerHTML"];
-const _hoisted_3$s = { class: "vm-controls" };
-const _hoisted_4$p = { class: "voice-mode-status" };
+const _hoisted_2$A = ["innerHTML"];
+const _hoisted_3$v = { class: "vm-controls" };
+const _hoisted_4$r = { class: "voice-mode-status" };
 const HOLD_MS$1 = 250;
-const _sfc_main$F = /* @__PURE__ */ defineComponent({
+const _sfc_main$I = /* @__PURE__ */ defineComponent({
   __name: "VoiceModeOverlay",
   setup(__props) {
     const voice = useVoiceStore();
@@ -16418,13 +16418,13 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
       voice.close();
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$B, [
+      return openBlock(), createElementBlock("div", _hoisted_1$E, [
         createBaseVNode("div", {
           class: "voice-mode-transcript",
           innerHTML: transcriptHtml.value
-        }, null, 8, _hoisted_2$w),
-        createBaseVNode("div", _hoisted_3$s, [
-          createBaseVNode("div", _hoisted_4$p, toDisplayString(statusText.value), 1),
+        }, null, 8, _hoisted_2$A),
+        createBaseVNode("div", _hoisted_3$v, [
+          createBaseVNode("div", _hoisted_4$r, toDisplayString(statusText.value), 1),
           createBaseVNode("button", {
             class: normalizeClass(["voice-mode-btn", btnClass.value]),
             type: "button",
@@ -16576,23 +16576,23 @@ Example response:
     submitDraft
   };
 });
-const _hoisted_1$A = {
+const _hoisted_1$D = {
   key: 0,
   class: "vtc-success"
 };
-const _hoisted_2$v = {
+const _hoisted_2$z = {
   key: 1,
   class: "vtc-form"
 };
-const _hoisted_3$r = {
+const _hoisted_3$u = {
   key: 0,
   class: "vtc-claude-reply"
 };
-const _hoisted_4$o = { class: "vtc-field" };
-const _hoisted_5$m = { class: "vtc-row" };
-const _hoisted_6$k = { class: "vtc-field" };
-const _hoisted_7$f = ["value"];
-const _hoisted_8$f = { class: "vtc-field" };
+const _hoisted_4$q = { class: "vtc-field" };
+const _hoisted_5$o = { class: "vtc-row" };
+const _hoisted_6$l = { class: "vtc-field" };
+const _hoisted_7$g = ["value"];
+const _hoisted_8$g = { class: "vtc-field" };
 const _hoisted_9$f = ["value"];
 const _hoisted_10$c = { class: "vtc-field" };
 const _hoisted_11$b = { class: "vtc-field" };
@@ -16619,7 +16619,7 @@ const _hoisted_21$6 = {
   class: "vm-reply vm-active"
 };
 const HOLD_MS = 250;
-const _sfc_main$E = /* @__PURE__ */ defineComponent({
+const _sfc_main$H = /* @__PURE__ */ defineComponent({
   __name: "VoiceTaskCreator",
   setup(__props) {
     const voice = useVoiceStore();
@@ -16982,7 +16982,7 @@ User's voice request: "${userText}"`;
       closeMode();
     });
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$N, {
+      return openBlock(), createBlock(_sfc_main$Q, {
         open: showModal.value,
         size: "lg",
         title: "Create a task from voice",
@@ -16991,16 +16991,16 @@ User's voice request: "${userText}"`;
       }, {
         footer: withCtx(() => [..._cache[6] || (_cache[6] = [])]),
         default: withCtx(() => [
-          submitted.value ? (openBlock(), createElementBlock("div", _hoisted_1$A, [..._cache[7] || (_cache[7] = [
+          submitted.value ? (openBlock(), createElementBlock("div", _hoisted_1$D, [..._cache[7] || (_cache[7] = [
             createBaseVNode("span", { class: "vtc-success-icon" }, "✓", -1),
             createBaseVNode("div", { class: "vtc-success-label" }, "Task created!", -1),
             createBaseVNode("div", { class: "vtc-success-sub" }, "Closing in a moment…", -1)
-          ])])) : hasDraft.value ? (openBlock(), createElementBlock("div", _hoisted_2$v, [
-            replyText.value ? (openBlock(), createElementBlock("div", _hoisted_3$r, [
+          ])])) : hasDraft.value ? (openBlock(), createElementBlock("div", _hoisted_2$z, [
+            replyText.value ? (openBlock(), createElementBlock("div", _hoisted_3$u, [
               _cache[8] || (_cache[8] = createBaseVNode("span", { class: "vtc-claude-label" }, "Claude said", -1)),
               createTextVNode(" " + toDisplayString(replyText.value.replace(/<task>[\s\S]*?<\/task>/gi, "").trim()), 1)
             ])) : createCommentVNode("", true),
-            createBaseVNode("div", _hoisted_4$o, [
+            createBaseVNode("div", _hoisted_4$q, [
               _cache[9] || (_cache[9] = createBaseVNode("label", {
                 class: "vtc-label",
                 for: "vtc-to"
@@ -17014,8 +17014,8 @@ User's voice request: "${userText}"`;
                 [vModelText, draftTo.value]
               ])
             ]),
-            createBaseVNode("div", _hoisted_5$m, [
-              createBaseVNode("div", _hoisted_6$k, [
+            createBaseVNode("div", _hoisted_5$o, [
+              createBaseVNode("div", _hoisted_6$l, [
                 _cache[10] || (_cache[10] = createBaseVNode("label", {
                   class: "vtc-label",
                   for: "vtc-priority"
@@ -17029,13 +17029,13 @@ User's voice request: "${userText}"`;
                     return createBaseVNode("option", {
                       key: p2,
                       value: p2
-                    }, toDisplayString(p2), 9, _hoisted_7$f);
+                    }, toDisplayString(p2), 9, _hoisted_7$g);
                   }), 64))
                 ], 512), [
                   [vModelSelect, draftPriority.value]
                 ])
               ]),
-              createBaseVNode("div", _hoisted_8$f, [
+              createBaseVNode("div", _hoisted_8$g, [
                 _cache[11] || (_cache[11] = createBaseVNode("label", {
                   class: "vtc-label",
                   for: "vtc-kind"
@@ -17143,8 +17143,8 @@ const _export_sfc = (sfc, props) => {
   }
   return target;
 };
-const VoiceTaskCreator = /* @__PURE__ */ _export_sfc(_sfc_main$E, [["__scopeId", "data-v-8998f977"]]);
-const _sfc_main$D = /* @__PURE__ */ defineComponent({
+const VoiceTaskCreator = /* @__PURE__ */ _export_sfc(_sfc_main$H, [["__scopeId", "data-v-8998f977"]]);
+const _sfc_main$G = /* @__PURE__ */ defineComponent({
   __name: "VoiceIsland",
   setup(__props) {
     const voice = useVoiceStore();
@@ -17170,7 +17170,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
     });
     return (_ctx, _cache) => {
       return openBlock(), createBlock(Teleport, { to: "body" }, [
-        unref(voice).mode === "chat" ? (openBlock(), createBlock(_sfc_main$F, { key: 0 })) : createCommentVNode("", true),
+        unref(voice).mode === "chat" ? (openBlock(), createBlock(_sfc_main$I, { key: 0 })) : createCommentVNode("", true),
         createVNode(VoiceTaskCreator)
       ]);
     };
@@ -17447,11 +17447,11 @@ const useProjectsStore = /* @__PURE__ */ defineStore("projects", () => {
     setHideClosed
   };
 });
-const _hoisted_1$z = ["aria-expanded"];
-const _hoisted_2$u = ["data-recent-key", "title", "onClick"];
-const _hoisted_3$q = { class: "om-glyph" };
-const _hoisted_4$n = { class: "om-item-label" };
-const _sfc_main$C = /* @__PURE__ */ defineComponent({
+const _hoisted_1$C = ["aria-expanded"];
+const _hoisted_2$y = ["data-recent-key", "title", "onClick"];
+const _hoisted_3$t = { class: "om-glyph" };
+const _hoisted_4$p = { class: "om-item-label" };
+const _sfc_main$F = /* @__PURE__ */ defineComponent({
   __name: "OpenMenu",
   setup(__props) {
     const ws = useWorkspaceStore();
@@ -17568,7 +17568,7 @@ const _sfc_main$C = /* @__PURE__ */ defineComponent({
           onClick: toggle
         }, [..._cache[2] || (_cache[2] = [
           createStaticVNode('<svg class="open-menu-ship" viewBox="0 0 120 96" width="25" height="21" fill="none" aria-hidden="true" data-v-c0b112e3><path d="M34 70 V30 M58 70 V14 M84 60 V28" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.55" data-v-c0b112e3></path><path d="M66 52 L100 24 Q106 40 98 60 Q82 58 66 52 Z" fill="currentColor" opacity="0.6" data-v-c0b112e3></path><path d="M30 44 L78 8 Q88 36 74 64 Q52 60 30 44 Z" fill="currentColor" opacity="0.92" data-v-c0b112e3></path><path d="M14 58 L50 26 Q58 46 48 66 Q30 64 14 58 Z" fill="currentColor" opacity="0.74" data-v-c0b112e3></path><path d="M16 70 H104 L95 84 Q90 89 82 89 H38 Q30 89 25 84 Z" fill="currentColor" data-v-c0b112e3></path></svg>', 1)
-        ])], 8, _hoisted_1$z),
+        ])], 8, _hoisted_1$C),
         (openBlock(), createBlock(Teleport, { to: "body" }, [
           isOpen.value ? (openBlock(), createElementBlock("div", {
             key: 0,
@@ -17635,9 +17635,9 @@ const _sfc_main$C = /* @__PURE__ */ defineComponent({
                   title: unref(refTitle)(recent, tasksList.value, projectsList.value, chatsList.value),
                   onClick: ($event) => openRecent(unref(ws).refKey(recent))
                 }, [
-                  createBaseVNode("span", _hoisted_3$q, toDisplayString(unref(refGlyph)(recent)), 1),
-                  createBaseVNode("span", _hoisted_4$n, toDisplayString(unref(refLabel)(recent, tasksList.value, projectsList.value, chatsList.value)), 1)
-                ], 8, _hoisted_2$u);
+                  createBaseVNode("span", _hoisted_3$t, toDisplayString(unref(refGlyph)(recent)), 1),
+                  createBaseVNode("span", _hoisted_4$p, toDisplayString(unref(refLabel)(recent, tasksList.value, projectsList.value, chatsList.value)), 1)
+                ], 8, _hoisted_2$y);
               }), 128))
             ], 64)) : createCommentVNode("", true),
             _cache[8] || (_cache[8] = createBaseVNode("hr", { class: "open-menu-sep" }, null, -1)),
@@ -17669,24 +17669,24 @@ const _sfc_main$C = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const OpenMenu = /* @__PURE__ */ _export_sfc(_sfc_main$C, [["__scopeId", "data-v-c0b112e3"]]);
-const _hoisted_1$y = {
+const OpenMenu = /* @__PURE__ */ _export_sfc(_sfc_main$F, [["__scopeId", "data-v-c0b112e3"]]);
+const _hoisted_1$B = {
   key: 0,
   class: "tos-group-label"
 };
-const _hoisted_2$t = { class: "tos-glyph" };
-const _hoisted_3$p = ["title"];
-const _hoisted_4$m = { class: "tos-row-actions" };
-const _hoisted_5$l = ["title", "onClick"];
-const _hoisted_6$j = ["onClick"];
-const _hoisted_7$e = ["onClick"];
-const _hoisted_8$e = { class: "tos-glyph" };
+const _hoisted_2$x = { class: "tos-glyph" };
+const _hoisted_3$s = ["title"];
+const _hoisted_4$o = { class: "tos-row-actions" };
+const _hoisted_5$n = ["title", "onClick"];
+const _hoisted_6$k = ["onClick"];
+const _hoisted_7$f = ["onClick"];
+const _hoisted_8$f = { class: "tos-glyph" };
 const _hoisted_9$e = ["title"];
 const _hoisted_10$b = { class: "tos-row-actions" };
 const _hoisted_11$a = ["title", "onClick"];
 const _hoisted_12$9 = ["onClick"];
 const _hoisted_13$8 = ["onClick"];
-const _sfc_main$B = /* @__PURE__ */ defineComponent({
+const _sfc_main$E = /* @__PURE__ */ defineComponent({
   __name: "TabOverflowSheet",
   props: {
     open: { type: Boolean },
@@ -17718,7 +17718,7 @@ const _sfc_main$B = /* @__PURE__ */ defineComponent({
       ws.close(key);
     }
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$N, {
+      return openBlock(), createBlock(_sfc_main$Q, {
         size: "sheet",
         open: __props.open,
         title: "All tabs",
@@ -17726,37 +17726,37 @@ const _sfc_main$B = /* @__PURE__ */ defineComponent({
         onClose: close
       }, {
         default: withCtx(() => [
-          hasSplit.value ? (openBlock(), createElementBlock("div", _hoisted_1$y, "Group 1")) : createCommentVNode("", true),
+          hasSplit.value ? (openBlock(), createElementBlock("div", _hoisted_1$B, "Group 1")) : createCommentVNode("", true),
           (openBlock(true), createElementBlock(Fragment, null, renderList(group0.value, (tab) => {
             var _a2, _b;
             return openBlock(), createElementBlock("div", {
               key: unref(refKey)(tab),
               class: normalizeClass(["tos-row", { "tos-row--active": unref(ws).active[0] === unref(refKey)(tab) || unref(ws).active[1] === unref(refKey)(tab) }])
             }, [
-              createBaseVNode("span", _hoisted_2$t, toDisplayString(unref(refGlyph)(tab)), 1),
+              createBaseVNode("span", _hoisted_2$x, toDisplayString(unref(refGlyph)(tab)), 1),
               createBaseVNode("span", {
                 class: "tos-label",
                 title: unref(refTitle)(tab, props.tasksList, props.projectsList, props.chatsList)
-              }, toDisplayString(unref(refLabel)(tab, props.tasksList, props.projectsList, props.chatsList)), 9, _hoisted_3$p),
-              createBaseVNode("div", _hoisted_4$m, [
+              }, toDisplayString(unref(refLabel)(tab, props.tasksList, props.projectsList, props.chatsList)), 9, _hoisted_3$s),
+              createBaseVNode("div", _hoisted_4$o, [
                 createBaseVNode("button", {
                   class: "tos-btn",
                   type: "button",
                   title: ((_a2 = unref(ws).meta[unref(refKey)(tab)]) == null ? void 0 : _a2.pinned) ? "Unpin" : "Pin",
                   onClick: withModifiers(($event) => togglePin(unref(refKey)(tab)), ["stop"])
-                }, toDisplayString(((_b = unref(ws).meta[unref(refKey)(tab)]) == null ? void 0 : _b.pinned) ? "📌" : "⊕"), 9, _hoisted_5$l),
+                }, toDisplayString(((_b = unref(ws).meta[unref(refKey)(tab)]) == null ? void 0 : _b.pinned) ? "📌" : "⊕"), 9, _hoisted_5$n),
                 createBaseVNode("button", {
                   class: "tos-btn tos-btn--close",
                   type: "button",
                   title: "Close tab",
                   onClick: withModifiers(($event) => closeTab(unref(refKey)(tab)), ["stop"])
-                }, "×", 8, _hoisted_6$j)
+                }, "×", 8, _hoisted_6$k)
               ]),
               createBaseVNode("button", {
                 class: "tos-row-activate",
                 type: "button",
                 onClick: ($event) => activateAndClose(tab, 0)
-              }, null, 8, _hoisted_7$e)
+              }, null, 8, _hoisted_7$f)
             ], 2);
           }), 128)),
           hasSplit.value && group1.value.length ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
@@ -17767,7 +17767,7 @@ const _sfc_main$B = /* @__PURE__ */ defineComponent({
                 key: unref(refKey)(tab),
                 class: normalizeClass(["tos-row", { "tos-row--active": unref(ws).active[0] === unref(refKey)(tab) || unref(ws).active[1] === unref(refKey)(tab) }])
               }, [
-                createBaseVNode("span", _hoisted_8$e, toDisplayString(unref(refGlyph)(tab)), 1),
+                createBaseVNode("span", _hoisted_8$f, toDisplayString(unref(refGlyph)(tab)), 1),
                 createBaseVNode("span", {
                   class: "tos-label",
                   title: unref(refTitle)(tab, props.tasksList, props.projectsList, props.chatsList)
@@ -17800,22 +17800,22 @@ const _sfc_main$B = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const TabOverflowSheet = /* @__PURE__ */ _export_sfc(_sfc_main$B, [["__scopeId", "data-v-1a92f097"]]);
-const _hoisted_1$x = { class: "tab-strip-outer" };
-const _hoisted_2$s = { class: "ts-left-actions" };
-const _hoisted_3$o = ["data-key", "title", "aria-selected", "onClick", "onDblclick", "onMouseenter", "onMousedown", "onContextmenu", "onTouchstartPassive", "onDragstart", "onDragover", "onDrop"];
-const _hoisted_4$l = {
+const TabOverflowSheet = /* @__PURE__ */ _export_sfc(_sfc_main$E, [["__scopeId", "data-v-1a92f097"]]);
+const _hoisted_1$A = { class: "tab-strip-outer" };
+const _hoisted_2$w = { class: "ts-left-actions" };
+const _hoisted_3$r = ["data-key", "title", "aria-selected", "onClick", "onDblclick", "onMouseenter", "onMousedown", "onContextmenu", "onTouchstartPassive", "onDragstart", "onDragover", "onDrop"];
+const _hoisted_4$n = {
   key: 0,
   class: "ts-tab-glyph"
 };
-const _hoisted_5$k = { class: "ts-tab-label" };
-const _hoisted_6$i = {
+const _hoisted_5$m = { class: "ts-tab-label" };
+const _hoisted_6$j = {
   key: 1,
   class: "ts-tab-unread",
   "aria-label": "Unread messages"
 };
-const _hoisted_7$d = ["onClick"];
-const _hoisted_8$d = ["data-key", "title", "aria-selected", "onClick", "onDblclick", "onMouseenter", "onMousedown", "onContextmenu", "onTouchstartPassive", "onDragstart", "onDragover", "onDrop"];
+const _hoisted_7$e = ["onClick"];
+const _hoisted_8$e = ["data-key", "title", "aria-selected", "onClick", "onDblclick", "onMouseenter", "onMousedown", "onContextmenu", "onTouchstartPassive", "onDragstart", "onDragover", "onDrop"];
 const _hoisted_9$d = {
   key: 0,
   class: "ts-tab-glyph"
@@ -17835,7 +17835,7 @@ const _hoisted_14$7 = {
 };
 const _hoisted_15$7 = ["title"];
 const _hoisted_16$7 = ["title"];
-const _sfc_main$A = /* @__PURE__ */ defineComponent({
+const _sfc_main$D = /* @__PURE__ */ defineComponent({
   __name: "TabStrip",
   setup(__props) {
     const ws = useWorkspaceStore();
@@ -18024,8 +18024,8 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
     return (_ctx, _cache) => {
       var _a2;
       return openBlock(), createElementBlock(Fragment, null, [
-        createBaseVNode("div", _hoisted_1$x, [
-          createBaseVNode("div", _hoisted_2$s, [
+        createBaseVNode("div", _hoisted_1$A, [
+          createBaseVNode("div", _hoisted_2$w, [
             createVNode(OpenMenu)
           ]),
           createBaseVNode("div", {
@@ -18064,9 +18064,9 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
                 onDragleave: _cache[1] || (_cache[1] = ($event) => dragOverIdx.value = null),
                 onDrop: ($event) => onTabDrop($event, i)
               }, [
-                unref(refGlyph)(tab) ? (openBlock(), createElementBlock("span", _hoisted_4$l, toDisplayString(unref(refGlyph)(tab)), 1)) : createCommentVNode("", true),
-                createBaseVNode("span", _hoisted_5$k, toDisplayString(tabLabel(tab)), 1),
-                isTabUnread(tab) ? (openBlock(), createElementBlock("span", _hoisted_6$i)) : createCommentVNode("", true),
+                unref(refGlyph)(tab) ? (openBlock(), createElementBlock("span", _hoisted_4$n, toDisplayString(unref(refGlyph)(tab)), 1)) : createCommentVNode("", true),
+                createBaseVNode("span", _hoisted_5$m, toDisplayString(tabLabel(tab)), 1),
+                isTabUnread(tab) ? (openBlock(), createElementBlock("span", _hoisted_6$j)) : createCommentVNode("", true),
                 createBaseVNode("span", {
                   class: "ts-tab-close",
                   role: "button",
@@ -18075,8 +18075,8 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
                   onClick: withModifiers(($event) => unref(ws).close(unref(refKey)(tab)), ["stop"]),
                   onDblclick: _cache[0] || (_cache[0] = withModifiers(() => {
                   }, ["stop"]))
-                }, "×", 40, _hoisted_7$d)
-              ], 42, _hoisted_3$o);
+                }, "×", 40, _hoisted_7$e)
+              ], 42, _hoisted_3$r);
             }), 128)),
             unref(ws).splitIndex !== null ? (openBlock(), createElementBlock("div", {
               key: 0,
@@ -18132,7 +18132,7 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
                   onDblclick: _cache[3] || (_cache[3] = withModifiers(() => {
                   }, ["stop"]))
                 }, "×", 40, _hoisted_12$8)
-              ], 42, _hoisted_8$d);
+              ], 42, _hoisted_8$e);
             }), 128))
           ], 2),
           createBaseVNode("div", _hoisted_13$7, [
@@ -18224,7 +18224,7 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const TabStrip = /* @__PURE__ */ _export_sfc(_sfc_main$A, [["__scopeId", "data-v-f3f94212"]]);
+const TabStrip = /* @__PURE__ */ _export_sfc(_sfc_main$D, [["__scopeId", "data-v-f3f94212"]]);
 function useReadAloud() {
   const queue2 = [];
   let queueRunning = false;
@@ -18296,12 +18296,12 @@ function useReadAloud() {
   }
   return { speak, stop: stop2, isPlaying: () => playing };
 }
-const _hoisted_1$w = { class: "chat-toolbar" };
-const _hoisted_2$r = { class: "chat-toolbar-left" };
-const _hoisted_3$n = ["hidden", "data-locked", "title"];
-const _hoisted_4$k = ["hidden", "value", "placeholder"];
-const _hoisted_5$j = ["hidden", "title"];
-const _sfc_main$z = /* @__PURE__ */ defineComponent({
+const _hoisted_1$z = { class: "chat-toolbar" };
+const _hoisted_2$v = { class: "chat-toolbar-left" };
+const _hoisted_3$q = ["hidden", "data-locked", "title"];
+const _hoisted_4$m = ["hidden", "value", "placeholder"];
+const _hoisted_5$l = ["hidden", "title"];
+const _sfc_main$C = /* @__PURE__ */ defineComponent({
   __name: "ChatHeader",
   props: {
     chatId: {},
@@ -18373,8 +18373,8 @@ const _sfc_main$z = /* @__PURE__ */ defineComponent({
       }
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$w, [
-        createBaseVNode("div", _hoisted_2$r, [
+      return openBlock(), createElementBlock("div", _hoisted_1$z, [
+        createBaseVNode("div", _hoisted_2$v, [
           createBaseVNode("button", {
             class: "chat-toolbar-btn",
             type: "button",
@@ -18386,7 +18386,7 @@ const _sfc_main$z = /* @__PURE__ */ defineComponent({
             hidden: !__props.agentDisplayName,
             "data-locked": __props.isAgentLocked ? "1" : "0",
             title: agentBadgeTitle.value
-          }, toDisplayString(agentBadgeText.value), 9, _hoisted_3$n),
+          }, toDisplayString(agentBadgeText.value), 9, _hoisted_3$q),
           createBaseVNode("input", {
             ref_key: "nameInputRef",
             ref: nameInputRef,
@@ -18399,7 +18399,7 @@ const _sfc_main$z = /* @__PURE__ */ defineComponent({
             placeholder: __props.chatName || unref(deriveChatName)(__props.chatId) || "Untitled chat",
             onBlur: onNameBlur,
             onKeydown: onNameKeydown
-          }, null, 40, _hoisted_4$k)
+          }, null, 40, _hoisted_4$m)
         ]),
         createBaseVNode("button", {
           class: "chat-session-badge",
@@ -18407,7 +18407,7 @@ const _sfc_main$z = /* @__PURE__ */ defineComponent({
           hidden: !__props.chatId,
           title: sessionBadgeTitle.value,
           onClick: onSessionBadgeClick
-        }, toDisplayString(sessionBadgeText.value), 9, _hoisted_5$j),
+        }, toDisplayString(sessionBadgeText.value), 9, _hoisted_5$l),
         createBaseVNode("button", {
           class: "chat-toolbar-btn chat-delete-btn",
           type: "button",
@@ -19602,7 +19602,7 @@ function stripFrontmatter(src) {
   if (!m2) return { fm: "", body: src };
   return { fm: m2[1], body: src.slice(m2[0].length) };
 }
-const _sfc_main$y = /* @__PURE__ */ defineComponent({
+const _sfc_main$B = /* @__PURE__ */ defineComponent({
   __name: "ChatMarkdown",
   props: {
     text: {}
@@ -19623,15 +19623,15 @@ const _sfc_main$y = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$v = ["data-active"];
-const _hoisted_2$q = { class: "chat-msg-role" };
-const _hoisted_3$m = { class: "chat-msg-role-label" };
-const _hoisted_4$j = {
+const _hoisted_1$y = ["data-active"];
+const _hoisted_2$u = { class: "chat-msg-role" };
+const _hoisted_3$p = { class: "chat-msg-role-label" };
+const _hoisted_4$l = {
   key: 0,
   class: "chat-msg-pill"
 };
-const _hoisted_5$i = { class: "chat-msg-meta-label" };
-const _sfc_main$x = /* @__PURE__ */ defineComponent({
+const _hoisted_5$k = { class: "chat-msg-meta-label" };
+const _sfc_main$A = /* @__PURE__ */ defineComponent({
   __name: "ChatMessage",
   props: {
     msg: {}
@@ -19666,11 +19666,11 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         class: normalizeClass(msgClass()),
         "data-active": isActive.value ? "1" : "0"
       }, [
-        createBaseVNode("div", _hoisted_2$q, [
-          createBaseVNode("span", _hoisted_3$m, toDisplayString(isUser.value ? "You" : "Claude"), 1),
-          isPending.value ? (openBlock(), createElementBlock("span", _hoisted_4$j, "queued")) : createCommentVNode("", true)
+        createBaseVNode("div", _hoisted_2$u, [
+          createBaseVNode("span", _hoisted_3$p, toDisplayString(isUser.value ? "You" : "Claude"), 1),
+          isPending.value ? (openBlock(), createElementBlock("span", _hoisted_4$l, "queued")) : createCommentVNode("", true)
         ]),
-        createVNode(_sfc_main$y, {
+        createVNode(_sfc_main$B, {
           class: "chat-msg-text",
           text: __props.msg.text || ""
         }, null, 8, ["text"]),
@@ -19678,7 +19678,7 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
           key: 0,
           class: normalizeClass(["chat-msg-meta", state.value === "thinking" ? "chat-msg-thinking" : "chat-msg-background"])
         }, [
-          createBaseVNode("span", _hoisted_5$i, toDisplayString(metaLabel()), 1),
+          createBaseVNode("span", _hoisted_5$k, toDisplayString(metaLabel()), 1),
           createBaseVNode("button", {
             type: "button",
             class: "chat-msg-stop-inline",
@@ -19697,24 +19697,24 @@ const _sfc_main$x = /* @__PURE__ */ defineComponent({
         }, [..._cache[2] || (_cache[2] = [
           createBaseVNode("i", { class: "fa-solid fa-volume-high" }, null, -1)
         ])])) : createCommentVNode("", true)
-      ], 10, _hoisted_1$v);
+      ], 10, _hoisted_1$y);
     };
   }
 });
-const _hoisted_1$u = {
+const _hoisted_1$x = {
   key: 0,
   class: "chat-load-earlier"
 };
-const _hoisted_2$p = {
+const _hoisted_2$t = {
   key: 1,
   class: "chat-empty"
 };
-const _hoisted_3$l = { class: "chat-picker-list" };
-const _hoisted_4$i = ["onClick"];
-const _hoisted_5$h = { class: "chat-picker-item-title" };
-const _hoisted_6$h = { class: "chat-picker-item-desc" };
+const _hoisted_3$o = { class: "chat-picker-list" };
+const _hoisted_4$k = ["onClick"];
+const _hoisted_5$j = { class: "chat-picker-item-title" };
+const _hoisted_6$i = { class: "chat-picker-item-desc" };
 const CHAT_MSG_RENDER_M = 50;
-const _sfc_main$w = /* @__PURE__ */ defineComponent({
+const _sfc_main$z = /* @__PURE__ */ defineComponent({
   __name: "ChatMessageList",
   props: {
     chatId: {},
@@ -19821,14 +19821,14 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
           ref: sentinelEl,
           class: "chat-load-sentinel"
         }, null, 512),
-        hasMore.value ? (openBlock(), createElementBlock("div", _hoisted_1$u, [
+        hasMore.value ? (openBlock(), createElementBlock("div", _hoisted_1$x, [
           createBaseVNode("button", {
             type: "button",
             class: "chat-load-earlier-btn",
             onClick: _cache[0] || (_cache[0] = () => void loadEarlier())
           }, "Load earlier messages")
         ])) : createCommentVNode("", true),
-        __props.messages.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_2$p, [
+        __props.messages.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_2$t, [
           !__props.agentsFetched ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
             createTextVNode("Loading agents…")
           ], 64)) : __props.agents.length === 0 ? (openBlock(), createElementBlock(Fragment, { key: 1 }, [
@@ -19836,7 +19836,7 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
           ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 2 }, [
             _cache[3] || (_cache[3] = createBaseVNode("div", { class: "chat-picker-head" }, "Pick an agent to start this chat", -1)),
             _cache[4] || (_cache[4] = createBaseVNode("div", { class: "chat-picker-sub" }, "Agent is locked once you send the first message.", -1)),
-            createBaseVNode("div", _hoisted_3$l, [
+            createBaseVNode("div", _hoisted_3$o, [
               (openBlock(true), createElementBlock(Fragment, null, renderList(orderedAgents(), (agent) => {
                 return openBlock(), createElementBlock("button", {
                   key: agent.name,
@@ -19844,15 +19844,15 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
                   class: normalizeClass(["chat-picker-item", { "chat-picker-item-active": __props.pendingAgentId === agent.name }]),
                   onClick: ($event) => emit2("pick-agent", agent.name)
                 }, [
-                  createBaseVNode("div", _hoisted_5$h, toDisplayString((agent.emoji ? agent.emoji + " " : "") + (agent.displayName || agent.name)), 1),
-                  createBaseVNode("div", _hoisted_6$h, toDisplayString(agent.description || ""), 1)
-                ], 10, _hoisted_4$i);
+                  createBaseVNode("div", _hoisted_5$j, toDisplayString((agent.emoji ? agent.emoji + " " : "") + (agent.displayName || agent.name)), 1),
+                  createBaseVNode("div", _hoisted_6$i, toDisplayString(agent.description || ""), 1)
+                ], 10, _hoisted_4$k);
               }), 128))
             ])
           ], 64))
         ])) : createCommentVNode("", true),
         (openBlock(true), createElementBlock(Fragment, null, renderList(visibleMessages.value, (msg, i) => {
-          return openBlock(), createBlock(_sfc_main$x, {
+          return openBlock(), createBlock(_sfc_main$A, {
             key: String(renderFrom.value + i),
             msg,
             onSpeak: _cache[1] || (_cache[1] = (text) => emit2("speak", text)),
@@ -19871,13 +19871,13 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$t = ["onKeydown"];
-const _hoisted_2$o = { class: "chat-input-row" };
-const _hoisted_3$k = ["value"];
-const _hoisted_4$h = { class: "chat-actions" };
-const _hoisted_5$g = ["disabled"];
-const _hoisted_6$g = ["disabled"];
-const _sfc_main$v = /* @__PURE__ */ defineComponent({
+const _hoisted_1$w = ["onKeydown"];
+const _hoisted_2$s = { class: "chat-input-row" };
+const _hoisted_3$n = ["value"];
+const _hoisted_4$j = { class: "chat-actions" };
+const _hoisted_5$i = ["disabled"];
+const _hoisted_6$h = ["disabled"];
+const _sfc_main$y = /* @__PURE__ */ defineComponent({
   __name: "ChatComposer",
   props: {
     chatId: {},
@@ -19978,8 +19978,8 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
             withKeys(withModifiers(onSend, ["ctrl", "prevent"]), ["enter"]),
             withKeys(withModifiers(onSend, ["meta", "prevent"]), ["enter"])
           ]
-        }, null, 40, _hoisted_1$t)) : createCommentVNode("", true),
-        createBaseVNode("div", _hoisted_2$o, [
+        }, null, 40, _hoisted_1$w)) : createCommentVNode("", true),
+        createBaseVNode("div", _hoisted_2$s, [
           createBaseVNode("textarea", {
             ref_key: "textareaRef",
             ref: textareaRef,
@@ -19990,8 +19990,8 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
             value: localDraft.value,
             onInput,
             onKeydown
-          }, null, 40, _hoisted_3$k),
-          createBaseVNode("div", _hoisted_4$h, [
+          }, null, 40, _hoisted_3$n),
+          createBaseVNode("div", _hoisted_4$j, [
             __props.hasActiveWork ? (openBlock(), createElementBlock("button", {
               key: 0,
               type: "button",
@@ -20000,27 +20000,27 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
               "aria-label": "Interrupt and send",
               disabled: interruptInFlight.value,
               onClick: onHandInterrupt
-            }, "✋", 8, _hoisted_5$g)) : createCommentVNode("", true),
+            }, "✋", 8, _hoisted_5$i)) : createCommentVNode("", true),
             createBaseVNode("button", {
               type: "submit",
               class: "chat-send",
               title: "Send",
               "aria-label": "Send",
               disabled: !localDraft.value.trim() || !__props.agentPicked
-            }, "↑", 8, _hoisted_6$g)
+            }, "↑", 8, _hoisted_6$h)
           ])
         ])
       ], 32);
     };
   }
 });
-const _hoisted_1$s = ["data-chat-id"];
-const _hoisted_2$n = ["value", "placeholder"];
-const _hoisted_3$j = ["data-chat-id"];
-const _hoisted_4$g = { class: "chat-history-preview" };
-const _hoisted_5$f = { class: "chat-history-meta" };
-const _hoisted_6$f = ["title", "aria-label"];
-const _sfc_main$u = /* @__PURE__ */ defineComponent({
+const _hoisted_1$v = ["data-chat-id"];
+const _hoisted_2$r = ["value", "placeholder"];
+const _hoisted_3$m = ["data-chat-id"];
+const _hoisted_4$i = { class: "chat-history-preview" };
+const _hoisted_5$h = { class: "chat-history-meta" };
+const _hoisted_6$g = ["title", "aria-label"];
+const _sfc_main$x = /* @__PURE__ */ defineComponent({
   __name: "ChatRow",
   props: {
     chat: {},
@@ -20076,16 +20076,16 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
           onKeydown: handleRenameKey,
           onBlur: commitRename,
           autofocus: ""
-        }, null, 40, _hoisted_2$n)) : (openBlock(), createElementBlock("button", {
+        }, null, 40, _hoisted_2$r)) : (openBlock(), createElementBlock("button", {
           key: 1,
           class: normalizeClass(["chat-history-item", { "chat-history-active": __props.isActive }]),
           type: "button",
           "data-chat-id": __props.chat.id,
           onClick: _cache[1] || (_cache[1] = ($event) => emit2("open", __props.chat.id))
         }, [
-          createBaseVNode("span", _hoisted_4$g, toDisplayString(displayName.value), 1),
-          createBaseVNode("span", _hoisted_5$f, toDisplayString(__props.chat.messageCount ?? 0) + " msgs · " + toDisplayString(displayDate.value), 1)
-        ], 10, _hoisted_3$j)),
+          createBaseVNode("span", _hoisted_4$i, toDisplayString(displayName.value), 1),
+          createBaseVNode("span", _hoisted_5$h, toDisplayString(__props.chat.messageCount ?? 0) + " msgs · " + toDisplayString(displayDate.value), 1)
+        ], 10, _hoisted_3$m)),
         !renaming.value ? (openBlock(), createElementBlock("button", {
           key: 2,
           class: "chat-history-rename-btn",
@@ -20093,7 +20093,7 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
           title: __props.chat.name ? "Rename chat" : "Name this chat",
           "aria-label": __props.chat.name ? "Rename chat" : "Name this chat",
           onClick: withModifiers(beginRename, ["stop"])
-        }, "✏️", 8, _hoisted_6$f)) : createCommentVNode("", true),
+        }, "✏️", 8, _hoisted_6$g)) : createCommentVNode("", true),
         __props.isActive && !renaming.value ? (openBlock(), createElementBlock("button", {
           key: 3,
           class: "chat-history-sync-btn",
@@ -20102,24 +20102,24 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
           "aria-label": "Force resync from server",
           onClick: _cache[2] || (_cache[2] = withModifiers(($event) => emit2("resync", __props.chat.id), ["stop"]))
         }, "↻")) : createCommentVNode("", true)
-      ], 10, _hoisted_1$s);
+      ], 10, _hoisted_1$v);
     };
   }
 });
-const _hoisted_1$r = { class: "chat-history-head" };
-const _hoisted_2$m = { class: "chat-picker-bound-label" };
-const _hoisted_3$i = { class: "chat-picker-search-wrap" };
-const _hoisted_4$f = { class: "chat-history-list" };
-const _hoisted_5$e = {
+const _hoisted_1$u = { class: "chat-history-head" };
+const _hoisted_2$q = { class: "chat-picker-bound-label" };
+const _hoisted_3$l = { class: "chat-picker-search-wrap" };
+const _hoisted_4$h = { class: "chat-history-list" };
+const _hoisted_5$g = {
   key: 0,
   class: "chat-history-empty"
 };
-const _hoisted_6$e = {
+const _hoisted_6$f = {
   key: 1,
   class: "chat-history-empty"
 };
 const CHAT_LIST_RENDER_N = 20;
-const _sfc_main$t = /* @__PURE__ */ defineComponent({
+const _sfc_main$w = /* @__PURE__ */ defineComponent({
   __name: "ChatPicker",
   props: {
     activeChatId: {}
@@ -20174,8 +20174,8 @@ const _sfc_main$t = /* @__PURE__ */ defineComponent({
         onClick: _cache[4] || (_cache[4] = withModifiers(() => {
         }, ["stop"]))
       }, [
-        createBaseVNode("div", _hoisted_1$r, [
-          createBaseVNode("span", _hoisted_2$m, [
+        createBaseVNode("div", _hoisted_1$u, [
+          createBaseVNode("span", _hoisted_2$q, [
             !isSearching.value && totalCount.value > CHAT_LIST_RENDER_N ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
               createTextVNode(" Showing " + toDisplayString(CHAT_LIST_RENDER_N) + " of " + toDisplayString(totalCount.value), 1)
             ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
@@ -20189,7 +20189,7 @@ const _sfc_main$t = /* @__PURE__ */ defineComponent({
             onClick: _cache[0] || (_cache[0] = ($event) => emit2("new"))
           }, "+ New")
         ]),
-        createBaseVNode("div", _hoisted_3$i, [
+        createBaseVNode("div", _hoisted_3$l, [
           withDirectives(createBaseVNode("input", {
             "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => search.value = $event),
             class: "chat-picker-search",
@@ -20200,10 +20200,10 @@ const _sfc_main$t = /* @__PURE__ */ defineComponent({
             [vModelText, search.value]
           ])
         ]),
-        createBaseVNode("div", _hoisted_4$f, [
-          allChats.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_5$e, "No saved chats")) : isSearching.value && searchResults.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_6$e, 'No chats match "' + toDisplayString(search.value.trim()) + '"', 1)) : createCommentVNode("", true),
+        createBaseVNode("div", _hoisted_4$h, [
+          allChats.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_5$g, "No saved chats")) : isSearching.value && searchResults.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_6$f, 'No chats match "' + toDisplayString(search.value.trim()) + '"', 1)) : createCommentVNode("", true),
           (openBlock(true), createElementBlock(Fragment, null, renderList(displayedChats.value, (chat) => {
-            return openBlock(), createBlock(_sfc_main$u, {
+            return openBlock(), createBlock(_sfc_main$x, {
               key: chat.id,
               chat,
               "is-active": chat.id === __props.activeChatId,
@@ -20217,9 +20217,9 @@ const _sfc_main$t = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$q = { class: "chat-view" };
-const _hoisted_2$l = { class: "chat-view-main" };
-const _sfc_main$s = /* @__PURE__ */ defineComponent({
+const _hoisted_1$t = { class: "chat-view" };
+const _hoisted_2$p = { class: "chat-view-main" };
+const _sfc_main$v = /* @__PURE__ */ defineComponent({
   __name: "ChatView",
   props: {
     resource: {}
@@ -20498,8 +20498,8 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
     }
     return (_ctx, _cache) => {
       var _a2, _b, _c, _d;
-      return openBlock(), createElementBlock("div", _hoisted_1$q, [
-        showPicker.value ? (openBlock(), createBlock(_sfc_main$t, {
+      return openBlock(), createElementBlock("div", _hoisted_1$t, [
+        showPicker.value ? (openBlock(), createBlock(_sfc_main$w, {
           key: 0,
           class: "chat-view-picker",
           "active-chat-id": chatId.value,
@@ -20507,8 +20507,8 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
           onNew: onPickerNewChat,
           onClose: onPickerClose
         }, null, 8, ["active-chat-id"])) : createCommentVNode("", true),
-        createBaseVNode("div", _hoisted_2$l, [
-          createVNode(_sfc_main$z, {
+        createBaseVNode("div", _hoisted_2$p, [
+          createVNode(_sfc_main$C, {
             "chat-id": chatId.value,
             "chat-name": chatName.value,
             "agent-display-name": ((_a2 = agentInfo.value) == null ? void 0 : _a2.displayName) ?? ((_b = agentInfo.value) == null ? void 0 : _b.name) ?? "",
@@ -20523,7 +20523,7 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
             onRename,
             onDelete
           }, null, 8, ["chat-id", "chat-name", "agent-display-name", "agent-emoji", "agent-description", "is-agent-locked", "session-id", "session-turn-count", "picker-open", "has-messages"]),
-          createVNode(_sfc_main$w, {
+          createVNode(_sfc_main$z, {
             ref_key: "msgListRef",
             ref: msgListRef,
             "chat-id": chatId.value,
@@ -20535,7 +20535,7 @@ const _sfc_main$s = /* @__PURE__ */ defineComponent({
             onStop,
             onPickAgent
           }, null, 8, ["chat-id", "messages", "agents-fetched", "agents", "pending-agent-id"]),
-          createVNode(_sfc_main$v, {
+          createVNode(_sfc_main$y, {
             "chat-id": chatId.value,
             draft: draft.value,
             "has-messages": messages.value.length > 0,
@@ -20638,8 +20638,8 @@ const useDashboardStore = /* @__PURE__ */ defineStore("dashboard", () => {
   }
   return { clockFormat, collapsedSections, toggleSection, isCollapsed };
 });
-const _hoisted_1$p = ["placeholder"];
-const _sfc_main$r = /* @__PURE__ */ defineComponent({
+const _hoisted_1$s = ["placeholder"];
+const _sfc_main$u = /* @__PURE__ */ defineComponent({
   __name: "SearchBox",
   props: {
     corpusLabel: {}
@@ -20687,7 +20687,7 @@ const _sfc_main$r = /* @__PURE__ */ defineComponent({
           onInput: _cache[1] || (_cache[1] = ($event) => openModal(draft.value)),
           onKeydown: onKeyDown,
           "aria-label": "Search knowledge base"
-        }, null, 40, _hoisted_1$p), [
+        }, null, 40, _hoisted_1$s), [
           [vModelText, draft.value]
         ]),
         _cache[3] || (_cache[3] = createBaseVNode("span", { class: "srch-box-hint" }, "⌘K", -1))
@@ -20695,10 +20695,10 @@ const _sfc_main$r = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$o = { class: "hero" };
-const _hoisted_2$k = { class: "date" };
-const _hoisted_3$h = { class: "message" };
-const _sfc_main$q = /* @__PURE__ */ defineComponent({
+const _hoisted_1$r = { class: "hero" };
+const _hoisted_2$o = { class: "date" };
+const _hoisted_3$k = { class: "message" };
+const _sfc_main$t = /* @__PURE__ */ defineComponent({
   __name: "DashboardHero",
   setup(__props) {
     const dash = useDashboardStore();
@@ -20783,7 +20783,7 @@ const _sfc_main$q = /* @__PURE__ */ defineComponent({
       if (clockInterval) clearInterval(clockInterval);
     });
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("section", _hoisted_1$o, [
+      return openBlock(), createElementBlock("section", _hoisted_1$r, [
         _cache[0] || (_cache[0] = createBaseVNode("div", {
           class: "logo-art",
           role: "img",
@@ -20851,9 +20851,9 @@ const _sfc_main$q = /* @__PURE__ */ defineComponent({
           ref: clockEl,
           class: "time"
         }, toDisplayString(clockTime.value), 513),
-        createBaseVNode("div", _hoisted_2$k, toDisplayString(clockDate.value), 1),
-        createBaseVNode("div", _hoisted_3$h, toDisplayString(greeting.value), 1),
-        createVNode(_sfc_main$r, { "corpus-label": corpusLabel.value }, null, 8, ["corpus-label"]),
+        createBaseVNode("div", _hoisted_2$o, toDisplayString(clockDate.value), 1),
+        createBaseVNode("div", _hoisted_3$k, toDisplayString(greeting.value), 1),
+        createVNode(_sfc_main$u, { "corpus-label": corpusLabel.value }, null, 8, ["corpus-label"]),
         _cache[2] || (_cache[2] = createBaseVNode("a", {
           class: "repo-cta",
           href: "https://github.com/caravelhq/caravel",
@@ -20868,475 +20868,6 @@ const _sfc_main$q = /* @__PURE__ */ defineComponent({
     };
   }
 });
-function escHtml(s) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-function fmtSize(bytes) {
-  if (bytes == null) return "";
-  if (bytes < 1024) return bytes + " B";
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
-}
-function fileIcon(entry) {
-  if (entry.type === "directory") return "📁";
-  const ext = (entry.name.match(/\.([^.]+)$/) || [])[1] || "";
-  const lx = ext.toLowerCase();
-  if (lx === "md" || lx === "markdown" || lx === "mdx") return "📝";
-  if (lx === "ts" || lx === "js" || lx === "mjs") return "📦";
-  if (lx === "json") return "📋";
-  if (lx === "sh" || lx === "bash") return "⚙️";
-  if (lx === "yml" || lx === "yaml") return "📑";
-  if (["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "ico", "avif"].indexOf(lx) !== -1) return "🖼️";
-  return "📄";
-}
-function detectLang(filePath) {
-  const ext = ((filePath.match(/\.([^./]+)$/) || [])[1] || "").toLowerCase();
-  if (ext === "json") return "json";
-  if (["js", "mjs", "cjs", "ts", "tsx", "jsx"].indexOf(ext) !== -1) return "js";
-  if (ext === "py") return "py";
-  if (ext === "vue") return "vue";
-  if (ext === "html" || ext === "htm") return "html";
-  if (["css", "scss", "sass", "less"].indexOf(ext) !== -1) return "css";
-  return "";
-}
-function isYaml(filePath) {
-  const ext = ((filePath.match(/\.([^./]+)$/) || [])[1] || "").toLowerCase();
-  return ext === "yaml" || ext === "yml";
-}
-function isImageFile(filePath) {
-  const ext = ((filePath.match(/\.([^./]+)$/) || [])[1] || "").toLowerCase();
-  return ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "ico", "avif"].indexOf(ext) !== -1;
-}
-function highlightCode(src, lang) {
-  if (lang === "json") return highlightJson(src);
-  if (lang === "js") return highlightJs(src);
-  if (lang === "py") return highlightPy(src);
-  if (lang === "vue") return highlightVue(src);
-  if (lang === "html") return highlightHtml(src);
-  if (lang === "css") return highlightCss(src);
-  return escHtml(src);
-}
-function highlightJson(src) {
-  let out = "";
-  let i = 0;
-  const len = src.length;
-  while (i < len) {
-    const ch = src[i];
-    if (ch === '"') {
-      const start = i;
-      i++;
-      while (i < len) {
-        if (src[i] === "\\" && i + 1 < len) {
-          i += 2;
-          continue;
-        }
-        if (src[i] === '"') {
-          i++;
-          break;
-        }
-        i++;
-      }
-      const str2 = src.slice(start, i);
-      let j2 = i;
-      while (j2 < len && /\s/.test(src[j2])) j2++;
-      if (src[j2] === ":") {
-        out += '<span class="syn-key">' + escHtml(str2) + "</span>";
-      } else {
-        out += '<span class="syn-str">' + escHtml(str2) + "</span>";
-      }
-      continue;
-    }
-    if (ch === "-" || ch >= "0" && ch <= "9") {
-      const nStart = i;
-      if (ch === "-") i++;
-      while (i < len && /[0-9.eE+\-]/.test(src[i])) i++;
-      out += '<span class="syn-num">' + escHtml(src.slice(nStart, i)) + "</span>";
-      continue;
-    }
-    if (src.slice(i, i + 4) === "true" || src.slice(i, i + 5) === "false") {
-      const kw = src.slice(i, i + 4) === "true" ? "true" : "false";
-      out += '<span class="syn-bool">' + kw + "</span>";
-      i += kw.length;
-      continue;
-    }
-    if (src.slice(i, i + 4) === "null") {
-      out += '<span class="syn-null">null</span>';
-      i += 4;
-      continue;
-    }
-    if ("{}[],:".indexOf(ch) >= 0) {
-      out += '<span class="syn-punct">' + escHtml(ch) + "</span>";
-      i++;
-      continue;
-    }
-    out += escHtml(ch);
-    i++;
-  }
-  return out;
-}
-const JS_KEYWORDS = /^(break|case|catch|class|const|continue|debugger|default|delete|do|else|export|extends|finally|for|from|function|if|import|in|instanceof|let|new|of|return|static|super|switch|this|throw|try|typeof|var|void|while|with|yield|async|await|as|interface|type|enum|implements|public|private|protected|readonly|abstract)$/;
-const JS_BUILTINS = /^(true|false|null|undefined|NaN|Infinity|console|Math|JSON|Object|Array|String|Number|Boolean|Promise|Date|RegExp|Error|window|document|globalThis)$/;
-function highlightJs(src) {
-  let out = "";
-  let i = 0;
-  const len = src.length;
-  while (i < len) {
-    const ch = src[i];
-    if (ch === "/" && src[i + 1] === "/") {
-      const end = src.indexOf("\n", i);
-      const e = end === -1 ? len : end;
-      out += '<span class="syn-comment">' + escHtml(src.slice(i, e)) + "</span>";
-      i = e;
-      continue;
-    }
-    if (ch === "/" && src[i + 1] === "*") {
-      let bend = src.indexOf("*/", i + 2);
-      if (bend === -1) bend = len;
-      else bend += 2;
-      out += '<span class="syn-comment">' + escHtml(src.slice(i, bend)) + "</span>";
-      i = bend;
-      continue;
-    }
-    if (ch === '"' || ch === "'" || ch === "`") {
-      const quote = ch;
-      const sStart = i;
-      i++;
-      while (i < len) {
-        if (src[i] === "\\" && i + 1 < len) {
-          i += 2;
-          continue;
-        }
-        if (src[i] === quote) {
-          i++;
-          break;
-        }
-        if (quote === "`" && src[i] === "$" && src[i + 1] === "{") {
-          let depth = 1;
-          i += 2;
-          while (i < len && depth > 0) {
-            if (src[i] === "{") depth++;
-            else if (src[i] === "}") depth--;
-            i++;
-          }
-          continue;
-        }
-        i++;
-      }
-      out += '<span class="syn-str">' + escHtml(src.slice(sStart, i)) + "</span>";
-      continue;
-    }
-    if (ch >= "0" && ch <= "9") {
-      const nStart = i;
-      while (i < len && /[0-9._xXbBoOeE+\-a-fA-F]/.test(src[i])) i++;
-      out += '<span class="syn-num">' + escHtml(src.slice(nStart, i)) + "</span>";
-      continue;
-    }
-    if (/[A-Za-z_$]/.test(ch)) {
-      const idStart = i;
-      while (i < len && /[A-Za-z0-9_$]/.test(src[i])) i++;
-      const word = src.slice(idStart, i);
-      if (JS_KEYWORDS.test(word)) {
-        out += '<span class="syn-kw">' + word + "</span>";
-      } else if (JS_BUILTINS.test(word)) {
-        out += '<span class="syn-builtin">' + word + "</span>";
-      } else if (src[i] === "(") {
-        out += '<span class="syn-fn">' + word + "</span>";
-      } else {
-        out += escHtml(word);
-      }
-      continue;
-    }
-    out += escHtml(ch);
-    i++;
-  }
-  return out;
-}
-const PY_KEYWORDS = /^(False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield|match|case)$/;
-const PY_BUILTINS = /^(abs|all|any|bool|bytes|callable|chr|dict|dir|enumerate|filter|float|format|frozenset|getattr|hasattr|hash|help|hex|id|input|int|isinstance|issubclass|iter|len|list|map|max|min|next|object|open|ord|pow|print|property|range|repr|reversed|round|set|setattr|slice|sorted|str|sum|super|tuple|type|vars|zip|self|cls)$/;
-function highlightPy(src) {
-  let out = "";
-  let i = 0;
-  const len = src.length;
-  while (i < len) {
-    const ch = src[i];
-    if (ch === "@" && /[A-Za-z_]/.test(src[i + 1] || "")) {
-      const dStart = i;
-      i++;
-      while (i < len && /[A-Za-z0-9_.]/.test(src[i])) i++;
-      out += '<span class="syn-decor">' + escHtml(src.slice(dStart, i)) + "</span>";
-      continue;
-    }
-    if (ch === "#") {
-      const end = src.indexOf("\n", i);
-      const e = end === -1 ? len : end;
-      out += '<span class="syn-comment">' + escHtml(src.slice(i, e)) + "</span>";
-      i = e;
-      continue;
-    }
-    if ((ch === '"' || ch === "'") && src[i + 1] === ch && src[i + 2] === ch) {
-      const tq = ch + ch + ch;
-      const tStart = i;
-      i += 3;
-      const tEnd = src.indexOf(tq, i);
-      if (tEnd === -1) {
-        i = len;
-      } else {
-        i = tEnd + 3;
-      }
-      out += '<span class="syn-str">' + escHtml(src.slice(tStart, i)) + "</span>";
-      continue;
-    }
-    if (ch === '"' || ch === "'") {
-      const quote = ch;
-      const sStart = i;
-      i++;
-      while (i < len) {
-        if (src[i] === "\\" && i + 1 < len) {
-          i += 2;
-          continue;
-        }
-        if (src[i] === quote) {
-          i++;
-          break;
-        }
-        if (src[i] === "\n") break;
-        i++;
-      }
-      out += '<span class="syn-str">' + escHtml(src.slice(sStart, i)) + "</span>";
-      continue;
-    }
-    if (ch >= "0" && ch <= "9") {
-      const nStart = i;
-      while (i < len && /[0-9._xXbBoOeE+\-a-fA-F]/.test(src[i])) i++;
-      out += '<span class="syn-num">' + escHtml(src.slice(nStart, i)) + "</span>";
-      continue;
-    }
-    if (/[A-Za-z_]/.test(ch)) {
-      const idStart = i;
-      while (i < len && /[A-Za-z0-9_]/.test(src[i])) i++;
-      const word = src.slice(idStart, i);
-      if (PY_KEYWORDS.test(word)) {
-        out += '<span class="syn-kw">' + word + "</span>";
-      } else if (PY_BUILTINS.test(word)) {
-        out += '<span class="syn-builtin">' + word + "</span>";
-      } else if (src[i] === "(") {
-        out += '<span class="syn-fn">' + word + "</span>";
-      } else {
-        out += escHtml(word);
-      }
-      continue;
-    }
-    out += escHtml(ch);
-    i++;
-  }
-  return out;
-}
-function highlightHtmlTag(tag) {
-  let out = "";
-  const len = tag.length;
-  if (len < 2) return escHtml(tag);
-  out += '<span class="syn-punct">&lt;</span>';
-  let i = 1;
-  if (tag[i] === "/") {
-    out += '<span class="syn-punct">/</span>';
-    i++;
-  }
-  const nameStart = i;
-  while (i < len && /[a-zA-Z0-9\-]/.test(tag[i])) i++;
-  if (i > nameStart) {
-    out += '<span class="syn-tag">' + escHtml(tag.slice(nameStart, i)) + "</span>";
-  }
-  while (i < len && tag[i] !== ">") {
-    if (/\s/.test(tag[i])) {
-      out += tag[i];
-      i++;
-      continue;
-    }
-    if (tag[i] === "/") {
-      out += '<span class="syn-punct">/</span>';
-      i++;
-      continue;
-    }
-    const aStart = i;
-    while (i < len && /[a-zA-Z0-9:@\-._]/.test(tag[i])) i++;
-    if (i > aStart) {
-      out += '<span class="syn-attr">' + escHtml(tag.slice(aStart, i)) + "</span>";
-    } else {
-      out += escHtml(tag[i]);
-      i++;
-      continue;
-    }
-    if (tag[i] === "=") {
-      out += '<span class="syn-punct">=</span>';
-      i++;
-      if (tag[i] === '"' || tag[i] === "'") {
-        const quote = tag[i];
-        const vStart = i;
-        i++;
-        while (i < len && tag[i] !== quote) i++;
-        if (i < len) i++;
-        out += '<span class="syn-str">' + escHtml(tag.slice(vStart, i)) + "</span>";
-      } else {
-        const uStart = i;
-        while (i < len && !/[\s>]/.test(tag[i])) i++;
-        out += '<span class="syn-str">' + escHtml(tag.slice(uStart, i)) + "</span>";
-      }
-    }
-  }
-  if (i < len && tag[i] === ">") out += '<span class="syn-punct">&gt;</span>';
-  return out;
-}
-function highlightHtml(src) {
-  let out = "";
-  let i = 0;
-  const len = src.length;
-  while (i < len) {
-    if (src.slice(i, i + 4) === "<!--") {
-      let end = src.indexOf("-->", i + 4);
-      end = end === -1 ? len : end + 3;
-      out += '<span class="syn-comment">' + escHtml(src.slice(i, end)) + "</span>";
-      i = end;
-      continue;
-    }
-    if (src[i] === "<") {
-      const tagEnd = src.indexOf(">", i);
-      if (tagEnd === -1) {
-        out += escHtml(src.slice(i));
-        break;
-      }
-      out += highlightHtmlTag(src.slice(i, tagEnd + 1));
-      i = tagEnd + 1;
-      continue;
-    }
-    if (src[i] === "{" && src[i + 1] === "{") {
-      const iend = src.indexOf("}}", i + 2);
-      if (iend === -1) {
-        out += escHtml(src.slice(i));
-        break;
-      }
-      const end = iend + 2;
-      out += '<span class="syn-interp">' + escHtml(src.slice(i, end)) + "</span>";
-      i = end;
-      continue;
-    }
-    out += escHtml(src[i]);
-    i++;
-  }
-  return out;
-}
-function highlightCss(src) {
-  let out = "";
-  let i = 0;
-  const len = src.length;
-  let depth = 0;
-  while (i < len) {
-    const ch = src[i];
-    if (ch === "/" && src[i + 1] === "*") {
-      let end = src.indexOf("*/", i + 2);
-      end = end === -1 ? len : end + 2;
-      out += '<span class="syn-comment">' + escHtml(src.slice(i, end)) + "</span>";
-      i = end;
-      continue;
-    }
-    if (ch === '"' || ch === "'") {
-      const quote = ch;
-      const sStart = i;
-      i++;
-      while (i < len && src[i] !== quote) {
-        if (src[i] === "\\" && i + 1 < len) i++;
-        i++;
-      }
-      if (i < len) i++;
-      out += '<span class="syn-str">' + escHtml(src.slice(sStart, i)) + "</span>";
-      continue;
-    }
-    if (ch === "{") {
-      depth++;
-      out += '<span class="syn-punct">{</span>';
-      i++;
-      continue;
-    }
-    if (ch === "}") {
-      if (depth > 0) depth--;
-      out += '<span class="syn-punct">}</span>';
-      i++;
-      continue;
-    }
-    if (ch === "@" && /[a-zA-Z]/.test(src[i + 1] || "")) {
-      const aStart = i;
-      i++;
-      while (i < len && /[a-zA-Z\-]/.test(src[i])) i++;
-      out += '<span class="syn-kw">' + escHtml(src.slice(aStart, i)) + "</span>";
-      continue;
-    }
-    if (depth > 0 && /[a-zA-Z\-]/.test(ch)) {
-      const pStart = i;
-      while (i < len && /[a-zA-Z0-9\-]/.test(src[i])) i++;
-      let j2 = i;
-      while (j2 < len && /\s/.test(src[j2])) j2++;
-      if (src[j2] === ":") {
-        out += '<span class="syn-key">' + escHtml(src.slice(pStart, i)) + "</span>";
-      } else {
-        out += escHtml(src.slice(pStart, i));
-      }
-      continue;
-    }
-    if (depth > 0 && ch >= "0" && ch <= "9") {
-      const nStart = i;
-      while (i < len && /[0-9.]/.test(src[i])) i++;
-      while (i < len && /[a-zA-Z%]/.test(src[i])) i++;
-      out += '<span class="syn-num">' + escHtml(src.slice(nStart, i)) + "</span>";
-      continue;
-    }
-    if (ch === "#" && /[0-9a-fA-F]/.test(src[i + 1] || "")) {
-      const hStart = i;
-      i++;
-      while (i < len && /[0-9a-fA-F]/.test(src[i])) i++;
-      out += '<span class="syn-num">' + escHtml(src.slice(hStart, i)) + "</span>";
-      continue;
-    }
-    out += escHtml(ch);
-    i++;
-  }
-  return out;
-}
-function highlightVue(src) {
-  let out = "";
-  let i = 0;
-  const len = src.length;
-  const blockRe = /<(template|script|style)(\s[^>]*?)?>/i;
-  while (i < len) {
-    const rest = src.slice(i);
-    const m2 = blockRe.exec(rest);
-    if (!m2) {
-      out += escHtml(rest);
-      break;
-    }
-    out += escHtml(rest.slice(0, m2.index));
-    const blockName = m2[1].toLowerCase();
-    const openTag = m2[0];
-    out += highlightHtmlTag(openTag);
-    const contentStart = m2.index + openTag.length;
-    const closeRe = new RegExp("</" + blockName + "\\s*>", "i");
-    const close = closeRe.exec(rest.slice(contentStart));
-    if (!close) {
-      const tailContent = rest.slice(contentStart);
-      out += highlightVueBlockContent(tailContent, blockName);
-      break;
-    }
-    const content = rest.slice(contentStart, contentStart + close.index);
-    out += highlightVueBlockContent(content, blockName);
-    const closeTag = close[0];
-    out += highlightHtmlTag(closeTag);
-    i += contentStart + close.index + closeTag.length;
-  }
-  return out;
-}
-function highlightVueBlockContent(content, blockName) {
-  if (blockName === "script") return highlightJs(content);
-  if (blockName === "style") return highlightCss(content);
-  return highlightHtml(content);
-}
 function timeAgo(iso) {
   if (!iso) return "";
   const t = Date.parse(iso);
@@ -21396,19 +20927,19 @@ function taskThreadId(taskId, agent) {
   if (!root) return null;
   return `task-${root}-${who}`;
 }
-const _hoisted_1$n = ["role", "tabindex", "title", "data-task-id", "onKeydown"];
-const _hoisted_2$j = ["checked", "data-task-id", "aria-label"];
-const _hoisted_3$g = ["aria-label", "aria-expanded"];
-const _hoisted_4$e = {
+const _hoisted_1$q = ["role", "tabindex", "title", "data-task-id", "onKeydown"];
+const _hoisted_2$n = ["checked", "data-task-id", "aria-label"];
+const _hoisted_3$j = ["aria-label", "aria-expanded"];
+const _hoisted_4$g = {
   key: 2,
   class: "task-tree-marker"
 };
-const _hoisted_5$d = { class: "task-tree-body" };
-const _hoisted_6$d = { class: "task-tree-meta" };
-const _hoisted_7$c = { class: "task-tree-id" };
-const _hoisted_8$c = { class: "task-tree-agent" };
+const _hoisted_5$f = { class: "task-tree-body" };
+const _hoisted_6$e = { class: "task-tree-meta" };
+const _hoisted_7$d = { class: "task-tree-id" };
+const _hoisted_8$d = { class: "task-tree-agent" };
 const _hoisted_9$c = { class: "task-tree-headline" };
-const _sfc_main$p = /* @__PURE__ */ defineComponent({
+const _sfc_main$s = /* @__PURE__ */ defineComponent({
   __name: "TaskRow",
   props: {
     task: {},
@@ -21460,7 +20991,7 @@ const _sfc_main$p = /* @__PURE__ */ defineComponent({
           onChange: withModifiers(handleCheckbox, ["stop"]),
           onClick: _cache[0] || (_cache[0] = withModifiers(() => {
           }, ["stop"]))
-        }, null, 40, _hoisted_2$j)) : createCommentVNode("", true),
+        }, null, 40, _hoisted_2$n)) : createCommentVNode("", true),
         createBaseVNode("span", {
           class: "task-tree-indent",
           style: normalizeStyle({ width: indent.value + "px" })
@@ -21472,11 +21003,11 @@ const _sfc_main$p = /* @__PURE__ */ defineComponent({
           "aria-label": __props.isExpanded ? "Collapse" : "Expand",
           "aria-expanded": __props.isExpanded ? "true" : "false",
           onClick: _cache[1] || (_cache[1] = withModifiers(($event) => emit2("toggle", __props.task.id), ["stop"]))
-        }, toDisplayString(__props.isExpanded ? "▾" : "▸"), 11, _hoisted_3$g)) : (openBlock(), createElementBlock("span", _hoisted_4$e, toDisplayString(__props.marker ?? "●"), 1)),
-        createBaseVNode("div", _hoisted_5$d, [
-          createBaseVNode("div", _hoisted_6$d, [
-            createBaseVNode("span", _hoisted_7$c, toDisplayString(displayId.value), 1),
-            createBaseVNode("span", _hoisted_8$c, toDisplayString(__props.task.agent ?? __props.task.to ?? "?"), 1),
+        }, toDisplayString(__props.isExpanded ? "▾" : "▸"), 11, _hoisted_3$j)) : (openBlock(), createElementBlock("span", _hoisted_4$g, toDisplayString(__props.marker ?? "●"), 1)),
+        createBaseVNode("div", _hoisted_5$f, [
+          createBaseVNode("div", _hoisted_6$e, [
+            createBaseVNode("span", _hoisted_7$d, toDisplayString(displayId.value), 1),
+            createBaseVNode("span", _hoisted_8$d, toDisplayString(__props.task.agent ?? __props.task.to ?? "?"), 1),
             __props.task.status ? (openBlock(), createElementBlock("span", {
               key: 0,
               class: normalizeClass(["task-tree-status", unref(statusClass)(__props.task.status)])
@@ -21484,32 +21015,32 @@ const _sfc_main$p = /* @__PURE__ */ defineComponent({
           ]),
           createBaseVNode("div", _hoisted_9$c, toDisplayString((__props.task.headline ?? __props.task.brief ?? __props.task.label ?? "").slice(0, 120)), 1)
         ])
-      ], 42, _hoisted_1$n);
+      ], 42, _hoisted_1$q);
     };
   }
 });
-const _hoisted_1$m = ["data-tier"];
-const _hoisted_2$i = ["checked"];
-const _hoisted_3$f = { class: "db-tier-title" };
-const _hoisted_4$d = { class: "db-tier-count" };
-const _hoisted_5$c = {
+const _hoisted_1$p = ["data-tier"];
+const _hoisted_2$m = ["checked"];
+const _hoisted_3$i = { class: "db-tier-title" };
+const _hoisted_4$f = { class: "db-tier-count" };
+const _hoisted_5$e = {
   key: 0,
   style: { "opacity": "0.5" }
 };
-const _hoisted_6$c = {
+const _hoisted_6$d = {
   key: 1,
   style: { "opacity": "0.5" }
 };
-const _hoisted_7$b = {
+const _hoisted_7$c = {
   key: 2,
   style: { "opacity": "0.5" }
 };
-const _hoisted_8$b = { class: "db-tier-rows" };
+const _hoisted_8$c = { class: "db-tier-rows" };
 const _hoisted_9$b = {
   key: 0,
   class: "db-tier-empty"
 };
-const _sfc_main$o = /* @__PURE__ */ defineComponent({
+const _sfc_main$r = /* @__PURE__ */ defineComponent({
   __name: "TierSection",
   props: {
     sectionKey: {},
@@ -21589,19 +21120,19 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
             onChange: withModifiers(onSelectAll, ["stop"]),
             onClick: _cache[0] || (_cache[0] = withModifiers(() => {
             }, ["stop"]))
-          }, null, 40, _hoisted_2$i)) : createCommentVNode("", true),
-          createBaseVNode("span", _hoisted_3$f, toDisplayString(__props.title), 1),
-          createBaseVNode("span", _hoisted_4$d, [
+          }, null, 40, _hoisted_2$m)) : createCommentVNode("", true),
+          createBaseVNode("span", _hoisted_3$i, toDisplayString(__props.title), 1),
+          createBaseVNode("span", _hoisted_4$f, [
             createTextVNode(toDisplayString(__props.tier.count) + " ", 1),
-            __props.tier.count > limit.value && !__props.openAllLink ? (openBlock(), createElementBlock("span", _hoisted_5$c, " (showing " + toDisplayString(visibleRows.value.length) + ")", 1)) : createCommentVNode("", true),
-            collapsed.value ? (openBlock(), createElementBlock("span", _hoisted_6$c, " ▸")) : (openBlock(), createElementBlock("span", _hoisted_7$b, " ▾"))
+            __props.tier.count > limit.value && !__props.openAllLink ? (openBlock(), createElementBlock("span", _hoisted_5$e, " (showing " + toDisplayString(visibleRows.value.length) + ")", 1)) : createCommentVNode("", true),
+            collapsed.value ? (openBlock(), createElementBlock("span", _hoisted_6$d, " ▸")) : (openBlock(), createElementBlock("span", _hoisted_7$c, " ▾"))
           ])
         ]),
         !collapsed.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-          createBaseVNode("div", _hoisted_8$b, [
+          createBaseVNode("div", _hoisted_8$c, [
             !visibleRows.value.length ? (openBlock(), createElementBlock("div", _hoisted_9$b, "Nothing here.")) : createCommentVNode("", true),
             (openBlock(true), createElementBlock(Fragment, null, renderList(visibleRows.value, (row) => {
-              return openBlock(), createBlock(_sfc_main$p, {
+              return openBlock(), createBlock(_sfc_main$s, {
                 key: row.id,
                 task: row,
                 selectable: __props.selectable,
@@ -21625,16 +21156,16 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
             onClick: withModifiers(openAllTasks, ["stop"])
           }, toDisplayString(__props.tier.count - visibleRows.value.length) + " more in Tasks → ", 1)) : createCommentVNode("", true)
         ], 64)) : createCommentVNode("", true)
-      ], 8, _hoisted_1$m);
+      ], 8, _hoisted_1$p);
     };
   }
 });
-const _hoisted_1$l = {
+const _hoisted_1$o = {
   id: "dashboard-attention-tiers",
   class: "db-tiers",
   "aria-label": "Attention tiers"
 };
-const _sfc_main$n = /* @__PURE__ */ defineComponent({
+const _sfc_main$q = /* @__PURE__ */ defineComponent({
   __name: "AttentionTiers",
   setup(__props) {
     const attention = useAttentionStore();
@@ -21659,23 +21190,23 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
       return ((_a2 = attention.tiers) == null ? void 0 : _a2.reports) ?? { count: 0, rows: [] };
     });
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$l, [
-        createVNode(_sfc_main$o, {
+      return openBlock(), createElementBlock("div", _hoisted_1$o, [
+        createVNode(_sfc_main$r, {
           "section-key": "triage",
           title: "Triage",
           tier: triageTier.value
         }, null, 8, ["tier"]),
-        createVNode(_sfc_main$o, {
+        createVNode(_sfc_main$r, {
           "section-key": "blocked",
           title: "Blocked",
           tier: blockedTier.value
         }, null, 8, ["tier"]),
-        createVNode(_sfc_main$o, {
+        createVNode(_sfc_main$r, {
           "section-key": "paused",
           title: "Paused",
           tier: pausedTier.value
         }, null, 8, ["tier"]),
-        createVNode(_sfc_main$o, {
+        createVNode(_sfc_main$r, {
           "section-key": "reports",
           title: "Reports",
           tier: reportsTier.value,
@@ -21687,13 +21218,13 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$k = {
+const _hoisted_1$n = {
   key: 0,
   class: "db-totals"
 };
-const _hoisted_2$h = { class: "db-totals-done" };
-const _hoisted_3$e = { class: "db-totals-failed" };
-const _sfc_main$m = /* @__PURE__ */ defineComponent({
+const _hoisted_2$l = { class: "db-totals-done" };
+const _hoisted_3$h = { class: "db-totals-failed" };
+const _sfc_main$p = /* @__PURE__ */ defineComponent({
   __name: "TotalsLine",
   props: {
     totals: {}
@@ -21701,7 +21232,7 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
   setup(__props) {
     const workspace = useWorkspaceStore();
     return (_ctx, _cache) => {
-      return __props.totals ? (openBlock(), createElementBlock("div", _hoisted_1$k, [
+      return __props.totals ? (openBlock(), createElementBlock("div", _hoisted_1$n, [
         createBaseVNode("button", {
           class: "db-totals-btn",
           type: "button",
@@ -21711,22 +21242,22 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
           _cache[1] || (_cache[1] = createBaseVNode("span", { class: "db-totals-sep" }, "·", -1)),
           createBaseVNode("span", null, toDisplayString(__props.totals.waiting ?? 0) + " waiting", 1),
           _cache[2] || (_cache[2] = createBaseVNode("span", { class: "db-totals-sep" }, "·", -1)),
-          createBaseVNode("span", _hoisted_2$h, toDisplayString(__props.totals.done ?? 0) + " done", 1),
+          createBaseVNode("span", _hoisted_2$l, toDisplayString(__props.totals.done ?? 0) + " done", 1),
           _cache[3] || (_cache[3] = createBaseVNode("span", { class: "db-totals-sep" }, "·", -1)),
-          createBaseVNode("span", _hoisted_3$e, toDisplayString(__props.totals.failed ?? 0) + " failed", 1)
+          createBaseVNode("span", _hoisted_3$h, toDisplayString(__props.totals.failed ?? 0) + " failed", 1)
         ])
       ])) : createCommentVNode("", true);
     };
   }
 });
-const _hoisted_1$j = ["data-sched-id"];
-const _hoisted_2$g = { class: "db-sched-row-main" };
-const _hoisted_3$d = { class: "db-sched-row-head" };
-const _hoisted_4$c = { class: "db-sched-headline" };
-const _hoisted_5$b = { class: "db-sched-meta" };
-const _hoisted_6$b = { class: "db-sched-agent" };
-const _hoisted_7$a = { class: "db-sched-cadence" };
-const _hoisted_8$a = {
+const _hoisted_1$m = ["data-sched-id"];
+const _hoisted_2$k = { class: "db-sched-row-main" };
+const _hoisted_3$g = { class: "db-sched-row-head" };
+const _hoisted_4$e = { class: "db-sched-headline" };
+const _hoisted_5$d = { class: "db-sched-meta" };
+const _hoisted_6$c = { class: "db-sched-agent" };
+const _hoisted_7$b = { class: "db-sched-cadence" };
+const _hoisted_8$b = {
   key: 0,
   class: "db-sched-count"
 };
@@ -21734,7 +21265,7 @@ const _hoisted_9$a = { class: "db-sched-actions" };
 const _hoisted_10$9 = ["disabled"];
 const _hoisted_11$8 = { style: { "margin": "0 0 16px", "font-size": "13px", "color": "#c8daf0" } };
 const _hoisted_12$7 = { style: { "display": "flex", "gap": "8px", "justify-content": "flex-end" } };
-const _sfc_main$l = /* @__PURE__ */ defineComponent({
+const _sfc_main$o = /* @__PURE__ */ defineComponent({
   __name: "ScheduleRow",
   props: {
     template: {}
@@ -21774,18 +21305,18 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
         class: "db-sched-row",
         "data-sched-id": __props.template.id
       }, [
-        createBaseVNode("div", _hoisted_2$g, [
-          createBaseVNode("div", _hoisted_3$d, [
-            createBaseVNode("span", _hoisted_4$c, toDisplayString(headline.value), 1),
+        createBaseVNode("div", _hoisted_2$k, [
+          createBaseVNode("div", _hoisted_3$g, [
+            createBaseVNode("span", _hoisted_4$e, toDisplayString(headline.value), 1),
             _cache[3] || (_cache[3] = createBaseVNode("span", {
               class: "db-sched-recur",
               title: "Recurring template"
             }, "↻", -1))
           ]),
-          createBaseVNode("div", _hoisted_5$b, [
-            createBaseVNode("span", _hoisted_6$b, toDisplayString(agent.value), 1),
-            createBaseVNode("span", _hoisted_7$a, toDisplayString(cadenceLabel.value), 1),
-            fireCount.value > 0 ? (openBlock(), createElementBlock("span", _hoisted_8$a, toDisplayString(fireCount.value) + " fired", 1)) : createCommentVNode("", true),
+          createBaseVNode("div", _hoisted_5$d, [
+            createBaseVNode("span", _hoisted_6$c, toDisplayString(agent.value), 1),
+            createBaseVNode("span", _hoisted_7$b, toDisplayString(cadenceLabel.value), 1),
+            fireCount.value > 0 ? (openBlock(), createElementBlock("span", _hoisted_8$b, toDisplayString(fireCount.value) + " fired", 1)) : createCommentVNode("", true),
             createBaseVNode("span", {
               class: normalizeClass(["db-sched-pill", enabled.value ? "db-sched-pill--active" : "db-sched-pill--paused"])
             }, toDisplayString(enabled.value ? "● active" : "⏸ paused"), 3)
@@ -21809,7 +21340,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
             onClick: _cache[0] || (_cache[0] = ($event) => confirmOpen.value = true)
           }, "Delete")
         ]),
-        createVNode(_sfc_main$N, {
+        createVNode(_sfc_main$Q, {
           open: confirmOpen.value,
           size: "sm",
           title: "Delete schedule?",
@@ -21838,30 +21369,30 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
           ]),
           _: 1
         }, 8, ["open"])
-      ], 8, _hoisted_1$j);
+      ], 8, _hoisted_1$m);
     };
   }
 });
-const _hoisted_1$i = { class: "db-sched" };
-const _hoisted_2$f = { class: "db-sched-header" };
-const _hoisted_3$c = {
+const _hoisted_1$l = { class: "db-sched" };
+const _hoisted_2$j = { class: "db-sched-header" };
+const _hoisted_3$f = {
   key: 0,
   class: "db-sched-empty"
 };
-const _hoisted_4$b = {
+const _hoisted_4$d = {
   key: 1,
   class: "db-sched-empty"
 };
-const _hoisted_5$a = {
+const _hoisted_5$c = {
   key: 2,
   class: "db-sched-list",
   id: "dashboard-sched-list"
 };
-const _hoisted_6$a = {
+const _hoisted_6$b = {
   key: 3,
   style: { "font-size": "12px", "color": "var(--muted)", "margin-top": "6px" }
 };
-const _sfc_main$k = /* @__PURE__ */ defineComponent({
+const _sfc_main$n = /* @__PURE__ */ defineComponent({
   __name: "ScheduleList",
   props: {
     templates: {},
@@ -21923,8 +21454,8 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
       }
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("section", _hoisted_1$i, [
-        createBaseVNode("div", _hoisted_2$f, [
+      return openBlock(), createElementBlock("section", _hoisted_1$l, [
+        createBaseVNode("div", _hoisted_2$j, [
           _cache[1] || (_cache[1] = createBaseVNode("span", { class: "db-sched-title" }, "Scheduled tasks", -1)),
           createBaseVNode("button", {
             class: "db-sched-act-btn",
@@ -21932,9 +21463,9 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
             onClick: _cache[0] || (_cache[0] = ($event) => unref(nt2).open())
           }, "+ New Task")
         ]),
-        __props.loading ? (openBlock(), createElementBlock("div", _hoisted_3$c, "Loading…")) : !__props.templates.length ? (openBlock(), createElementBlock("div", _hoisted_4$b, "No scheduled tasks yet.")) : (openBlock(), createElementBlock("div", _hoisted_5$a, [
+        __props.loading ? (openBlock(), createElementBlock("div", _hoisted_3$f, "Loading…")) : !__props.templates.length ? (openBlock(), createElementBlock("div", _hoisted_4$d, "No scheduled tasks yet.")) : (openBlock(), createElementBlock("div", _hoisted_5$c, [
           (openBlock(true), createElementBlock(Fragment, null, renderList(__props.templates, (t) => {
-            return openBlock(), createBlock(_sfc_main$l, {
+            return openBlock(), createBlock(_sfc_main$o, {
               key: t.id,
               template: t,
               onPause,
@@ -21943,14 +21474,14 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
             }, null, 8, ["template"]);
           }), 128))
         ])),
-        statusMsg.value ? (openBlock(), createElementBlock("div", _hoisted_6$a, toDisplayString(statusMsg.value), 1)) : createCommentVNode("", true)
+        statusMsg.value ? (openBlock(), createElementBlock("div", _hoisted_6$b, toDisplayString(statusMsg.value), 1)) : createCommentVNode("", true)
       ]);
     };
   }
 });
-const _hoisted_1$h = { id: "dashboard-panel" };
-const _hoisted_2$e = { class: "dashboard-settings-row" };
-const _sfc_main$j = /* @__PURE__ */ defineComponent({
+const _hoisted_1$k = { id: "dashboard-panel" };
+const _hoisted_2$i = { class: "dashboard-settings-row" };
+const _sfc_main$m = /* @__PURE__ */ defineComponent({
   __name: "DashboardView",
   setup(__props) {
     const attentionStore = useAttentionStore();
@@ -22018,16 +21549,16 @@ const _sfc_main$j = /* @__PURE__ */ defineComponent({
       fetchSchedules();
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$h, [
+      return openBlock(), createElementBlock("div", _hoisted_1$k, [
+        createVNode(_sfc_main$t),
+        createVNode(_sfc_main$p, { totals: totals.value }, null, 8, ["totals"]),
         createVNode(_sfc_main$q),
-        createVNode(_sfc_main$m, { totals: totals.value }, null, 8, ["totals"]),
-        createVNode(_sfc_main$n),
-        createVNode(_sfc_main$k, {
+        createVNode(_sfc_main$n, {
           templates: templates.value,
           loading: schedulesLoading.value,
           onRefresh: onSchedulesRefresh
         }, null, 8, ["templates", "loading"]),
-        createBaseVNode("div", _hoisted_2$e, [
+        createBaseVNode("div", _hoisted_2$i, [
           createBaseVNode("button", {
             id: "dashboard-settings-btn",
             class: "dashboard-settings-btn",
@@ -22039,22 +21570,22 @@ const _sfc_main$j = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const DashboardView = /* @__PURE__ */ _export_sfc(_sfc_main$j, [["__scopeId", "data-v-0e1d2c13"]]);
-const _hoisted_1$g = {
+const DashboardView = /* @__PURE__ */ _export_sfc(_sfc_main$m, [["__scopeId", "data-v-0e1d2c13"]]);
+const _hoisted_1$j = {
   key: 0,
   class: "ev-header"
 };
-const _hoisted_2$d = { class: "ev-header-headline" };
-const _hoisted_3$b = { class: "ev-headline-text" };
-const _hoisted_4$a = ["disabled"];
-const _hoisted_5$9 = ["disabled"];
-const _hoisted_6$9 = {
+const _hoisted_2$h = { class: "ev-header-headline" };
+const _hoisted_3$e = { class: "ev-headline-text" };
+const _hoisted_4$c = ["disabled"];
+const _hoisted_5$b = ["disabled"];
+const _hoisted_6$a = {
   key: 0,
   class: "ev-action-error",
   role: "alert"
 };
-const _hoisted_7$9 = { class: "ev-header-meta" };
-const _hoisted_8$9 = { class: "ev-meta-from-to" };
+const _hoisted_7$a = { class: "ev-header-meta" };
+const _hoisted_8$a = { class: "ev-meta-from-to" };
 const _hoisted_9$9 = {
   key: 0,
   class: "ev-meta-chip"
@@ -22076,7 +21607,7 @@ const _hoisted_16$6 = {
   key: 4,
   class: "ev-meta-updated"
 };
-const _sfc_main$i = /* @__PURE__ */ defineComponent({
+const _sfc_main$l = /* @__PURE__ */ defineComponent({
   __name: "EnvelopeHeader",
   props: {
     task: {}
@@ -22192,10 +21723,10 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
       }
     }
     return (_ctx, _cache) => {
-      return __props.task ? (openBlock(), createElementBlock("div", _hoisted_1$g, [
-        createBaseVNode("div", _hoisted_2$d, [
+      return __props.task ? (openBlock(), createElementBlock("div", _hoisted_1$j, [
+        createBaseVNode("div", _hoisted_2$h, [
           !renaming.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-            createBaseVNode("span", _hoisted_3$b, toDisplayString(headline.value), 1),
+            createBaseVNode("span", _hoisted_3$e, toDisplayString(headline.value), 1),
             createBaseVNode("button", {
               class: "ev-rename-btn",
               type: "button",
@@ -22213,7 +21744,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
                 withKeys(cancelRename, ["escape"])
               ],
               autofocus: ""
-            }, null, 40, _hoisted_4$a), [
+            }, null, 40, _hoisted_4$c), [
               [vModelText, renameInput.value]
             ]),
             createBaseVNode("button", {
@@ -22221,17 +21752,17 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
               type: "button",
               disabled: renameLoading.value,
               onClick: submitRename
-            }, "Save", 8, _hoisted_5$9),
+            }, "Save", 8, _hoisted_5$b),
             createBaseVNode("button", {
               class: "ev-rename-cancel",
               type: "button",
               onClick: cancelRename
             }, "×"),
-            renameError.value ? (openBlock(), createElementBlock("span", _hoisted_6$9, toDisplayString(renameError.value), 1)) : createCommentVNode("", true)
+            renameError.value ? (openBlock(), createElementBlock("span", _hoisted_6$a, toDisplayString(renameError.value), 1)) : createCommentVNode("", true)
           ], 64))
         ]),
-        createBaseVNode("div", _hoisted_7$9, [
-          createBaseVNode("span", _hoisted_8$9, [
+        createBaseVNode("div", _hoisted_7$a, [
+          createBaseVNode("span", _hoisted_8$a, [
             createTextVNode(toDisplayString(metaFrom.value) + " ", 1),
             _cache[2] || (_cache[2] = createBaseVNode("span", { class: "ev-meta-arrow" }, "→", -1)),
             createTextVNode(" " + toDisplayString(metaTo.value), 1)
@@ -22286,26 +21817,26 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const EnvelopeHeader = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["__scopeId", "data-v-bd1225f5"]]);
-const _hoisted_1$f = {
+const EnvelopeHeader = /* @__PURE__ */ _export_sfc(_sfc_main$l, [["__scopeId", "data-v-bd1225f5"]]);
+const _hoisted_1$i = {
   key: 0,
   class: "ev-actions"
 };
-const _hoisted_2$c = { class: "ev-actions-row" };
-const _hoisted_3$a = ["disabled"];
-const _hoisted_4$9 = ["disabled"];
-const _hoisted_5$8 = ["disabled"];
-const _hoisted_6$8 = {
+const _hoisted_2$g = { class: "ev-actions-row" };
+const _hoisted_3$d = ["disabled"];
+const _hoisted_4$b = ["disabled"];
+const _hoisted_5$a = ["disabled"];
+const _hoisted_6$9 = {
   key: 0,
   class: "ev-action-error",
   role: "alert"
 };
-const _hoisted_7$8 = {
+const _hoisted_7$9 = {
   key: 1,
   class: "ev-action-error",
   role: "alert"
 };
-const _hoisted_8$8 = {
+const _hoisted_8$9 = {
   key: 2,
   class: "ev-action-error",
   role: "alert"
@@ -22342,7 +21873,7 @@ const _hoisted_21$5 = {
   class: "ev-action-error",
   role: "alert"
 };
-const _sfc_main$h = /* @__PURE__ */ defineComponent({
+const _sfc_main$k = /* @__PURE__ */ defineComponent({
   __name: "TaskActions",
   props: {
     task: {},
@@ -22557,8 +22088,8 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
       emit2("action-done", "chat", id.value);
     }
     return (_ctx, _cache) => {
-      return __props.task ? (openBlock(), createElementBlock("div", _hoisted_1$f, [
-        createBaseVNode("div", _hoisted_2$c, [
+      return __props.task ? (openBlock(), createElementBlock("div", _hoisted_1$i, [
+        createBaseVNode("div", _hoisted_2$g, [
           createBaseVNode("button", {
             class: "ev-action-btn",
             type: "button",
@@ -22580,7 +22111,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
           }, [..._cache[4] || (_cache[4] = [
             createBaseVNode("span", { "aria-hidden": "true" }, "✓", -1),
             createBaseVNode("span", { class: "ev-btn-lbl" }, " Done", -1)
-          ])], 8, _hoisted_3$a)) : createCommentVNode("", true),
+          ])], 8, _hoisted_3$d)) : createCommentVNode("", true),
           !isTerminal.value && !isClaimed.value && !isClosed.value ? (openBlock(), createElementBlock("button", {
             key: 1,
             class: "ev-action-btn",
@@ -22614,7 +22145,7 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
           }, [..._cache[7] || (_cache[7] = [
             createBaseVNode("span", { "aria-hidden": "true" }, "↻", -1),
             createBaseVNode("span", { class: "ev-btn-lbl" }, " Reopen", -1)
-          ])], 8, _hoisted_4$9)) : createCommentVNode("", true),
+          ])], 8, _hoisted_4$b)) : createCommentVNode("", true),
           isPaused.value && !isClosed.value ? (openBlock(), createElementBlock("button", {
             key: 4,
             class: "ev-action-btn is-primary",
@@ -22626,23 +22157,23 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
           }, [..._cache[8] || (_cache[8] = [
             createBaseVNode("span", { "aria-hidden": "true" }, "▷", -1),
             createBaseVNode("span", { class: "ev-btn-lbl" }, " Resume", -1)
-          ])], 8, _hoisted_5$8)) : createCommentVNode("", true)
+          ])], 8, _hoisted_5$a)) : createCommentVNode("", true)
         ]),
-        doneReadingError.value ? (openBlock(), createElementBlock("p", _hoisted_6$8, [
+        doneReadingError.value ? (openBlock(), createElementBlock("p", _hoisted_6$9, [
           createTextVNode(toDisplayString(doneReadingError.value) + " ", 1),
           createBaseVNode("button", {
             type: "button",
             onClick: submitDoneReading
           }, "Retry")
         ])) : createCommentVNode("", true),
-        reopenError.value ? (openBlock(), createElementBlock("p", _hoisted_7$8, [
+        reopenError.value ? (openBlock(), createElementBlock("p", _hoisted_7$9, [
           createTextVNode(toDisplayString(reopenError.value) + " ", 1),
           createBaseVNode("button", {
             type: "button",
             onClick: submitReopen
           }, "Retry")
         ])) : createCommentVNode("", true),
-        resumeError.value ? (openBlock(), createElementBlock("p", _hoisted_8$8, [
+        resumeError.value ? (openBlock(), createElementBlock("p", _hoisted_8$9, [
           createTextVNode(toDisplayString(resumeError.value) + " ", 1),
           createBaseVNode("button", {
             type: "button",
@@ -22745,31 +22276,31 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const TaskActions = /* @__PURE__ */ _export_sfc(_sfc_main$h, [["__scopeId", "data-v-dc8d4fe1"]]);
-const _hoisted_1$e = {
+const TaskActions = /* @__PURE__ */ _export_sfc(_sfc_main$k, [["__scopeId", "data-v-dc8d4fe1"]]);
+const _hoisted_1$h = {
   key: 0,
   class: "ev-sections"
 };
-const _hoisted_2$b = {
+const _hoisted_2$f = {
   key: 0,
   class: "ev-closed-banner"
 };
-const _hoisted_3$9 = { class: "ev-closed-pill" };
-const _hoisted_4$8 = { class: "ev-closed-meta" };
-const _hoisted_5$7 = {
+const _hoisted_3$c = { class: "ev-closed-pill" };
+const _hoisted_4$a = { class: "ev-closed-meta" };
+const _hoisted_5$9 = {
   key: 0,
   class: "ev-closed-reason"
 };
-const _hoisted_6$7 = {
+const _hoisted_6$8 = {
   key: 1,
   class: "ev-task-tree"
 };
-const _hoisted_7$7 = {
+const _hoisted_7$8 = {
   key: 2,
   class: "ev-section",
   open: ""
 };
-const _hoisted_8$7 = { class: "ev-section-body ev-card-summary" };
+const _hoisted_8$8 = { class: "ev-section-body ev-card-summary" };
 const _hoisted_9$7 = {
   key: 3,
   class: "ev-section",
@@ -22799,7 +22330,7 @@ const _hoisted_20$4 = {
   class: "ev-ctx-item"
 };
 const _hoisted_21$4 = ["data-open-file", "data-from-task"];
-const _sfc_main$g = /* @__PURE__ */ defineComponent({
+const _sfc_main$j = /* @__PURE__ */ defineComponent({
   __name: "EnvelopeSections",
   props: {
     chain: {}
@@ -22846,20 +22377,20 @@ const _sfc_main$g = /* @__PURE__ */ defineComponent({
       return t.envelopePath ?? `agents/${t.agent}/tasks/${t.bucket ?? "open"}/${t.id}.yaml`;
     });
     return (_ctx, _cache) => {
-      return task.value ? (openBlock(), createElementBlock("div", _hoisted_1$e, [
-        isClosed.value && task.value.closed ? (openBlock(), createElementBlock("div", _hoisted_2$b, [
-          createBaseVNode("span", _hoisted_3$9, toDisplayString(task.value.closed.status), 1),
-          createBaseVNode("span", _hoisted_4$8, [
+      return task.value ? (openBlock(), createElementBlock("div", _hoisted_1$h, [
+        isClosed.value && task.value.closed ? (openBlock(), createElementBlock("div", _hoisted_2$f, [
+          createBaseVNode("span", _hoisted_3$c, toDisplayString(task.value.closed.status), 1),
+          createBaseVNode("span", _hoisted_4$a, [
             createTextVNode(" by " + toDisplayString(task.value.closed.by ?? "?") + " ", 1),
             closedAt.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
               createTextVNode(" · " + toDisplayString(closedAt.value), 1)
             ], 64)) : createCommentVNode("", true)
           ]),
-          task.value.closed.reason ? (openBlock(), createElementBlock("div", _hoisted_5$7, toDisplayString(task.value.closed.reason), 1)) : createCommentVNode("", true)
+          task.value.closed.reason ? (openBlock(), createElementBlock("div", _hoisted_5$9, toDisplayString(task.value.closed.reason), 1)) : createCommentVNode("", true)
         ])) : createCommentVNode("", true),
-        ancestors.value.length || children.value.length ? (openBlock(), createElementBlock("div", _hoisted_6$7, [
+        ancestors.value.length || children.value.length ? (openBlock(), createElementBlock("div", _hoisted_6$8, [
           (openBlock(true), createElementBlock(Fragment, null, renderList(ancestors.value, (a, i) => {
-            return openBlock(), createBlock(_sfc_main$p, {
+            return openBlock(), createBlock(_sfc_main$s, {
               key: a.id,
               task: a,
               depth: i,
@@ -22867,14 +22398,14 @@ const _sfc_main$g = /* @__PURE__ */ defineComponent({
               onOpen: _cache[0] || (_cache[0] = (id) => emit2("open-task", id))
             }, null, 8, ["task", "depth", "marker"]);
           }), 128)),
-          createVNode(_sfc_main$p, {
+          createVNode(_sfc_main$s, {
             task: task.value,
             depth: ancestors.value.length,
             marker: ancestors.value.length === 0 ? "●" : "└",
             "is-current": true
           }, null, 8, ["task", "depth", "marker"]),
           (openBlock(true), createElementBlock(Fragment, null, renderList(children.value, (c, j2) => {
-            return openBlock(), createBlock(_sfc_main$p, {
+            return openBlock(), createBlock(_sfc_main$s, {
               key: c.id,
               task: c,
               depth: ancestors.value.length + 1,
@@ -22883,9 +22414,9 @@ const _sfc_main$g = /* @__PURE__ */ defineComponent({
             }, null, 8, ["task", "depth", "marker"]);
           }), 128))
         ])) : createCommentVNode("", true),
-        brief.value ? (openBlock(), createElementBlock("details", _hoisted_7$7, [
+        brief.value ? (openBlock(), createElementBlock("details", _hoisted_7$8, [
           _cache[2] || (_cache[2] = createBaseVNode("summary", { class: "ev-section-summary" }, "Brief", -1)),
-          createBaseVNode("div", _hoisted_8$7, toDisplayString(brief.value), 1)
+          createBaseVNode("div", _hoisted_8$8, toDisplayString(brief.value), 1)
         ])) : createCommentVNode("", true),
         summaryResponse.value ? (openBlock(), createElementBlock("details", _hoisted_9$7, [
           _cache[3] || (_cache[3] = createBaseVNode("summary", { class: "ev-section-summary" }, "Result", -1)),
@@ -22936,7 +22467,7 @@ const _sfc_main$g = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const EnvelopeSections = /* @__PURE__ */ _export_sfc(_sfc_main$g, [["__scopeId", "data-v-03aa995a"]]);
+const EnvelopeSections = /* @__PURE__ */ _export_sfc(_sfc_main$j, [["__scopeId", "data-v-03aa995a"]]);
 /*! js-yaml 4.1.1 https://github.com/nodeca/js-yaml @license MIT */
 function isNothing(subject) {
   return typeof subject === "undefined" || subject === null;
@@ -24937,7 +24468,476 @@ function yamlRender(src) {
     return `<div class="yaml-error">YAML parse error: ${escapeHtml(msg)}</div><pre class="yaml-raw">${escapeHtml(src)}</pre>`;
   }
 }
-const _sfc_main$f = /* @__PURE__ */ defineComponent({
+function escHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function fmtSize(bytes) {
+  if (bytes == null) return "";
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+function fileIcon(entry) {
+  if (entry.type === "directory") return "📁";
+  const ext = (entry.name.match(/\.([^.]+)$/) || [])[1] || "";
+  const lx = ext.toLowerCase();
+  if (lx === "md" || lx === "markdown" || lx === "mdx") return "📝";
+  if (lx === "ts" || lx === "js" || lx === "mjs") return "📦";
+  if (lx === "json") return "📋";
+  if (lx === "sh" || lx === "bash") return "⚙️";
+  if (lx === "yml" || lx === "yaml") return "📑";
+  if (["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "ico", "avif"].indexOf(lx) !== -1) return "🖼️";
+  return "📄";
+}
+function detectLang(filePath) {
+  const ext = ((filePath.match(/\.([^./]+)$/) || [])[1] || "").toLowerCase();
+  if (ext === "json") return "json";
+  if (["js", "mjs", "cjs", "ts", "tsx", "jsx"].indexOf(ext) !== -1) return "js";
+  if (ext === "py") return "py";
+  if (ext === "vue") return "vue";
+  if (ext === "html" || ext === "htm") return "html";
+  if (["css", "scss", "sass", "less"].indexOf(ext) !== -1) return "css";
+  return "";
+}
+function isYaml(filePath) {
+  const ext = ((filePath.match(/\.([^./]+)$/) || [])[1] || "").toLowerCase();
+  return ext === "yaml" || ext === "yml";
+}
+function isImageFile(filePath) {
+  const ext = ((filePath.match(/\.([^./]+)$/) || [])[1] || "").toLowerCase();
+  return ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "ico", "avif"].indexOf(ext) !== -1;
+}
+function highlightCode(src, lang) {
+  if (lang === "json") return highlightJson(src);
+  if (lang === "js") return highlightJs(src);
+  if (lang === "py") return highlightPy(src);
+  if (lang === "vue") return highlightVue(src);
+  if (lang === "html") return highlightHtml(src);
+  if (lang === "css") return highlightCss(src);
+  return escHtml(src);
+}
+function highlightJson(src) {
+  let out = "";
+  let i = 0;
+  const len = src.length;
+  while (i < len) {
+    const ch = src[i];
+    if (ch === '"') {
+      const start = i;
+      i++;
+      while (i < len) {
+        if (src[i] === "\\" && i + 1 < len) {
+          i += 2;
+          continue;
+        }
+        if (src[i] === '"') {
+          i++;
+          break;
+        }
+        i++;
+      }
+      const str2 = src.slice(start, i);
+      let j2 = i;
+      while (j2 < len && /\s/.test(src[j2])) j2++;
+      if (src[j2] === ":") {
+        out += '<span class="syn-key">' + escHtml(str2) + "</span>";
+      } else {
+        out += '<span class="syn-str">' + escHtml(str2) + "</span>";
+      }
+      continue;
+    }
+    if (ch === "-" || ch >= "0" && ch <= "9") {
+      const nStart = i;
+      if (ch === "-") i++;
+      while (i < len && /[0-9.eE+\-]/.test(src[i])) i++;
+      out += '<span class="syn-num">' + escHtml(src.slice(nStart, i)) + "</span>";
+      continue;
+    }
+    if (src.slice(i, i + 4) === "true" || src.slice(i, i + 5) === "false") {
+      const kw = src.slice(i, i + 4) === "true" ? "true" : "false";
+      out += '<span class="syn-bool">' + kw + "</span>";
+      i += kw.length;
+      continue;
+    }
+    if (src.slice(i, i + 4) === "null") {
+      out += '<span class="syn-null">null</span>';
+      i += 4;
+      continue;
+    }
+    if ("{}[],:".indexOf(ch) >= 0) {
+      out += '<span class="syn-punct">' + escHtml(ch) + "</span>";
+      i++;
+      continue;
+    }
+    out += escHtml(ch);
+    i++;
+  }
+  return out;
+}
+const JS_KEYWORDS = /^(break|case|catch|class|const|continue|debugger|default|delete|do|else|export|extends|finally|for|from|function|if|import|in|instanceof|let|new|of|return|static|super|switch|this|throw|try|typeof|var|void|while|with|yield|async|await|as|interface|type|enum|implements|public|private|protected|readonly|abstract)$/;
+const JS_BUILTINS = /^(true|false|null|undefined|NaN|Infinity|console|Math|JSON|Object|Array|String|Number|Boolean|Promise|Date|RegExp|Error|window|document|globalThis)$/;
+function highlightJs(src) {
+  let out = "";
+  let i = 0;
+  const len = src.length;
+  while (i < len) {
+    const ch = src[i];
+    if (ch === "/" && src[i + 1] === "/") {
+      const end = src.indexOf("\n", i);
+      const e = end === -1 ? len : end;
+      out += '<span class="syn-comment">' + escHtml(src.slice(i, e)) + "</span>";
+      i = e;
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "*") {
+      let bend = src.indexOf("*/", i + 2);
+      if (bend === -1) bend = len;
+      else bend += 2;
+      out += '<span class="syn-comment">' + escHtml(src.slice(i, bend)) + "</span>";
+      i = bend;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      const quote = ch;
+      const sStart = i;
+      i++;
+      while (i < len) {
+        if (src[i] === "\\" && i + 1 < len) {
+          i += 2;
+          continue;
+        }
+        if (src[i] === quote) {
+          i++;
+          break;
+        }
+        if (quote === "`" && src[i] === "$" && src[i + 1] === "{") {
+          let depth = 1;
+          i += 2;
+          while (i < len && depth > 0) {
+            if (src[i] === "{") depth++;
+            else if (src[i] === "}") depth--;
+            i++;
+          }
+          continue;
+        }
+        i++;
+      }
+      out += '<span class="syn-str">' + escHtml(src.slice(sStart, i)) + "</span>";
+      continue;
+    }
+    if (ch >= "0" && ch <= "9") {
+      const nStart = i;
+      while (i < len && /[0-9._xXbBoOeE+\-a-fA-F]/.test(src[i])) i++;
+      out += '<span class="syn-num">' + escHtml(src.slice(nStart, i)) + "</span>";
+      continue;
+    }
+    if (/[A-Za-z_$]/.test(ch)) {
+      const idStart = i;
+      while (i < len && /[A-Za-z0-9_$]/.test(src[i])) i++;
+      const word = src.slice(idStart, i);
+      if (JS_KEYWORDS.test(word)) {
+        out += '<span class="syn-kw">' + word + "</span>";
+      } else if (JS_BUILTINS.test(word)) {
+        out += '<span class="syn-builtin">' + word + "</span>";
+      } else if (src[i] === "(") {
+        out += '<span class="syn-fn">' + word + "</span>";
+      } else {
+        out += escHtml(word);
+      }
+      continue;
+    }
+    out += escHtml(ch);
+    i++;
+  }
+  return out;
+}
+const PY_KEYWORDS = /^(False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield|match|case)$/;
+const PY_BUILTINS = /^(abs|all|any|bool|bytes|callable|chr|dict|dir|enumerate|filter|float|format|frozenset|getattr|hasattr|hash|help|hex|id|input|int|isinstance|issubclass|iter|len|list|map|max|min|next|object|open|ord|pow|print|property|range|repr|reversed|round|set|setattr|slice|sorted|str|sum|super|tuple|type|vars|zip|self|cls)$/;
+function highlightPy(src) {
+  let out = "";
+  let i = 0;
+  const len = src.length;
+  while (i < len) {
+    const ch = src[i];
+    if (ch === "@" && /[A-Za-z_]/.test(src[i + 1] || "")) {
+      const dStart = i;
+      i++;
+      while (i < len && /[A-Za-z0-9_.]/.test(src[i])) i++;
+      out += '<span class="syn-decor">' + escHtml(src.slice(dStart, i)) + "</span>";
+      continue;
+    }
+    if (ch === "#") {
+      const end = src.indexOf("\n", i);
+      const e = end === -1 ? len : end;
+      out += '<span class="syn-comment">' + escHtml(src.slice(i, e)) + "</span>";
+      i = e;
+      continue;
+    }
+    if ((ch === '"' || ch === "'") && src[i + 1] === ch && src[i + 2] === ch) {
+      const tq = ch + ch + ch;
+      const tStart = i;
+      i += 3;
+      const tEnd = src.indexOf(tq, i);
+      if (tEnd === -1) {
+        i = len;
+      } else {
+        i = tEnd + 3;
+      }
+      out += '<span class="syn-str">' + escHtml(src.slice(tStart, i)) + "</span>";
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      const sStart = i;
+      i++;
+      while (i < len) {
+        if (src[i] === "\\" && i + 1 < len) {
+          i += 2;
+          continue;
+        }
+        if (src[i] === quote) {
+          i++;
+          break;
+        }
+        if (src[i] === "\n") break;
+        i++;
+      }
+      out += '<span class="syn-str">' + escHtml(src.slice(sStart, i)) + "</span>";
+      continue;
+    }
+    if (ch >= "0" && ch <= "9") {
+      const nStart = i;
+      while (i < len && /[0-9._xXbBoOeE+\-a-fA-F]/.test(src[i])) i++;
+      out += '<span class="syn-num">' + escHtml(src.slice(nStart, i)) + "</span>";
+      continue;
+    }
+    if (/[A-Za-z_]/.test(ch)) {
+      const idStart = i;
+      while (i < len && /[A-Za-z0-9_]/.test(src[i])) i++;
+      const word = src.slice(idStart, i);
+      if (PY_KEYWORDS.test(word)) {
+        out += '<span class="syn-kw">' + word + "</span>";
+      } else if (PY_BUILTINS.test(word)) {
+        out += '<span class="syn-builtin">' + word + "</span>";
+      } else if (src[i] === "(") {
+        out += '<span class="syn-fn">' + word + "</span>";
+      } else {
+        out += escHtml(word);
+      }
+      continue;
+    }
+    out += escHtml(ch);
+    i++;
+  }
+  return out;
+}
+function highlightHtmlTag(tag) {
+  let out = "";
+  const len = tag.length;
+  if (len < 2) return escHtml(tag);
+  out += '<span class="syn-punct">&lt;</span>';
+  let i = 1;
+  if (tag[i] === "/") {
+    out += '<span class="syn-punct">/</span>';
+    i++;
+  }
+  const nameStart = i;
+  while (i < len && /[a-zA-Z0-9\-]/.test(tag[i])) i++;
+  if (i > nameStart) {
+    out += '<span class="syn-tag">' + escHtml(tag.slice(nameStart, i)) + "</span>";
+  }
+  while (i < len && tag[i] !== ">") {
+    if (/\s/.test(tag[i])) {
+      out += tag[i];
+      i++;
+      continue;
+    }
+    if (tag[i] === "/") {
+      out += '<span class="syn-punct">/</span>';
+      i++;
+      continue;
+    }
+    const aStart = i;
+    while (i < len && /[a-zA-Z0-9:@\-._]/.test(tag[i])) i++;
+    if (i > aStart) {
+      out += '<span class="syn-attr">' + escHtml(tag.slice(aStart, i)) + "</span>";
+    } else {
+      out += escHtml(tag[i]);
+      i++;
+      continue;
+    }
+    if (tag[i] === "=") {
+      out += '<span class="syn-punct">=</span>';
+      i++;
+      if (tag[i] === '"' || tag[i] === "'") {
+        const quote = tag[i];
+        const vStart = i;
+        i++;
+        while (i < len && tag[i] !== quote) i++;
+        if (i < len) i++;
+        out += '<span class="syn-str">' + escHtml(tag.slice(vStart, i)) + "</span>";
+      } else {
+        const uStart = i;
+        while (i < len && !/[\s>]/.test(tag[i])) i++;
+        out += '<span class="syn-str">' + escHtml(tag.slice(uStart, i)) + "</span>";
+      }
+    }
+  }
+  if (i < len && tag[i] === ">") out += '<span class="syn-punct">&gt;</span>';
+  return out;
+}
+function highlightHtml(src) {
+  let out = "";
+  let i = 0;
+  const len = src.length;
+  while (i < len) {
+    if (src.slice(i, i + 4) === "<!--") {
+      let end = src.indexOf("-->", i + 4);
+      end = end === -1 ? len : end + 3;
+      out += '<span class="syn-comment">' + escHtml(src.slice(i, end)) + "</span>";
+      i = end;
+      continue;
+    }
+    if (src[i] === "<") {
+      const tagEnd = src.indexOf(">", i);
+      if (tagEnd === -1) {
+        out += escHtml(src.slice(i));
+        break;
+      }
+      out += highlightHtmlTag(src.slice(i, tagEnd + 1));
+      i = tagEnd + 1;
+      continue;
+    }
+    if (src[i] === "{" && src[i + 1] === "{") {
+      const iend = src.indexOf("}}", i + 2);
+      if (iend === -1) {
+        out += escHtml(src.slice(i));
+        break;
+      }
+      const end = iend + 2;
+      out += '<span class="syn-interp">' + escHtml(src.slice(i, end)) + "</span>";
+      i = end;
+      continue;
+    }
+    out += escHtml(src[i]);
+    i++;
+  }
+  return out;
+}
+function highlightCss(src) {
+  let out = "";
+  let i = 0;
+  const len = src.length;
+  let depth = 0;
+  while (i < len) {
+    const ch = src[i];
+    if (ch === "/" && src[i + 1] === "*") {
+      let end = src.indexOf("*/", i + 2);
+      end = end === -1 ? len : end + 2;
+      out += '<span class="syn-comment">' + escHtml(src.slice(i, end)) + "</span>";
+      i = end;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      const sStart = i;
+      i++;
+      while (i < len && src[i] !== quote) {
+        if (src[i] === "\\" && i + 1 < len) i++;
+        i++;
+      }
+      if (i < len) i++;
+      out += '<span class="syn-str">' + escHtml(src.slice(sStart, i)) + "</span>";
+      continue;
+    }
+    if (ch === "{") {
+      depth++;
+      out += '<span class="syn-punct">{</span>';
+      i++;
+      continue;
+    }
+    if (ch === "}") {
+      if (depth > 0) depth--;
+      out += '<span class="syn-punct">}</span>';
+      i++;
+      continue;
+    }
+    if (ch === "@" && /[a-zA-Z]/.test(src[i + 1] || "")) {
+      const aStart = i;
+      i++;
+      while (i < len && /[a-zA-Z\-]/.test(src[i])) i++;
+      out += '<span class="syn-kw">' + escHtml(src.slice(aStart, i)) + "</span>";
+      continue;
+    }
+    if (depth > 0 && /[a-zA-Z\-]/.test(ch)) {
+      const pStart = i;
+      while (i < len && /[a-zA-Z0-9\-]/.test(src[i])) i++;
+      let j2 = i;
+      while (j2 < len && /\s/.test(src[j2])) j2++;
+      if (src[j2] === ":") {
+        out += '<span class="syn-key">' + escHtml(src.slice(pStart, i)) + "</span>";
+      } else {
+        out += escHtml(src.slice(pStart, i));
+      }
+      continue;
+    }
+    if (depth > 0 && ch >= "0" && ch <= "9") {
+      const nStart = i;
+      while (i < len && /[0-9.]/.test(src[i])) i++;
+      while (i < len && /[a-zA-Z%]/.test(src[i])) i++;
+      out += '<span class="syn-num">' + escHtml(src.slice(nStart, i)) + "</span>";
+      continue;
+    }
+    if (ch === "#" && /[0-9a-fA-F]/.test(src[i + 1] || "")) {
+      const hStart = i;
+      i++;
+      while (i < len && /[0-9a-fA-F]/.test(src[i])) i++;
+      out += '<span class="syn-num">' + escHtml(src.slice(hStart, i)) + "</span>";
+      continue;
+    }
+    out += escHtml(ch);
+    i++;
+  }
+  return out;
+}
+function highlightVue(src) {
+  let out = "";
+  let i = 0;
+  const len = src.length;
+  const blockRe = /<(template|script|style)(\s[^>]*?)?>/i;
+  while (i < len) {
+    const rest = src.slice(i);
+    const m2 = blockRe.exec(rest);
+    if (!m2) {
+      out += escHtml(rest);
+      break;
+    }
+    out += escHtml(rest.slice(0, m2.index));
+    const blockName = m2[1].toLowerCase();
+    const openTag = m2[0];
+    out += highlightHtmlTag(openTag);
+    const contentStart = m2.index + openTag.length;
+    const closeRe = new RegExp("</" + blockName + "\\s*>", "i");
+    const close = closeRe.exec(rest.slice(contentStart));
+    if (!close) {
+      const tailContent = rest.slice(contentStart);
+      out += highlightVueBlockContent(tailContent, blockName);
+      break;
+    }
+    const content = rest.slice(contentStart, contentStart + close.index);
+    out += highlightVueBlockContent(content, blockName);
+    const closeTag = close[0];
+    out += highlightHtmlTag(closeTag);
+    i += contentStart + close.index + closeTag.length;
+  }
+  return out;
+}
+function highlightVueBlockContent(content, blockName) {
+  if (blockName === "script") return highlightJs(content);
+  if (blockName === "style") return highlightCss(content);
+  return highlightHtml(content);
+}
+const _sfc_main$i = /* @__PURE__ */ defineComponent({
   __name: "DocViewer",
   props: {
     path: {},
@@ -25284,9 +25284,9 @@ const _sfc_main$f = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$d = { class: "ev-report-doc-tabs" };
-const _hoisted_2$a = ["data-open-file"];
-const _sfc_main$e = /* @__PURE__ */ defineComponent({
+const _hoisted_1$g = { class: "ev-report-doc-tabs" };
+const _hoisted_2$e = ["data-open-file"];
+const _sfc_main$h = /* @__PURE__ */ defineComponent({
   __name: "ReportDocTabs",
   props: {
     paths: {},
@@ -25297,26 +25297,26 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
       return path.split("/").pop() || path;
     }
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$d, [
+      return openBlock(), createElementBlock("div", _hoisted_1$g, [
         (openBlock(true), createElementBlock(Fragment, null, renderList(__props.paths, (path) => {
           return openBlock(), createElementBlock("button", {
             key: path,
             type: "button",
             class: normalizeClass(["ev-report-doc-tab", { "is-active": path === __props.activePath }]),
             "data-open-file": path
-          }, toDisplayString(filename(path)), 11, _hoisted_2$a);
+          }, toDisplayString(filename(path)), 11, _hoisted_2$e);
         }), 128))
       ]);
     };
   }
 });
-const ReportDocTabs = /* @__PURE__ */ _export_sfc(_sfc_main$e, [["__scopeId", "data-v-90961148"]]);
-const _hoisted_1$c = { class: "ev-report-pane" };
-const _hoisted_2$9 = {
+const ReportDocTabs = /* @__PURE__ */ _export_sfc(_sfc_main$h, [["__scopeId", "data-v-90961148"]]);
+const _hoisted_1$f = { class: "ev-report-pane" };
+const _hoisted_2$d = {
   key: 0,
   class: "task-panel-loading"
 };
-const _sfc_main$d = /* @__PURE__ */ defineComponent({
+const _sfc_main$g = /* @__PURE__ */ defineComponent({
   __name: "ReportPane",
   props: {
     task: {}
@@ -25338,14 +25338,14 @@ const _sfc_main$d = /* @__PURE__ */ defineComponent({
     });
     return (_ctx, _cache) => {
       var _a2;
-      return openBlock(), createElementBlock("div", _hoisted_1$c, [
-        !((_a2 = __props.task) == null ? void 0 : _a2.reportPath) ? (openBlock(), createElementBlock("div", _hoisted_2$9, "No report yet for this task.")) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+      return openBlock(), createElementBlock("div", _hoisted_1$f, [
+        !((_a2 = __props.task) == null ? void 0 : _a2.reportPath) ? (openBlock(), createElementBlock("div", _hoisted_2$d, "No report yet for this task.")) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
           allPaths.value.length > 1 ? (openBlock(), createBlock(ReportDocTabs, {
             key: 0,
             paths: allPaths.value,
             "active-path": activePath.value
           }, null, 8, ["paths", "active-path"])) : createCommentVNode("", true),
-          createVNode(_sfc_main$f, {
+          createVNode(_sfc_main$i, {
             path: activePath.value,
             kind: "report"
           }, null, 8, ["path"])
@@ -25354,21 +25354,21 @@ const _sfc_main$d = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const ReportPane = /* @__PURE__ */ _export_sfc(_sfc_main$d, [["__scopeId", "data-v-fc1b610f"]]);
-const _hoisted_1$b = {
+const ReportPane = /* @__PURE__ */ _export_sfc(_sfc_main$g, [["__scopeId", "data-v-fc1b610f"]]);
+const _hoisted_1$e = {
   key: 0,
   class: "nx-root"
 };
-const _hoisted_2$8 = {
+const _hoisted_2$c = {
   key: 0,
   class: "nx-closed-notice"
 };
-const _hoisted_3$8 = ["for"];
-const _hoisted_4$7 = ["id", "placeholder", "disabled"];
-const _hoisted_5$6 = ["for"];
-const _hoisted_6$6 = ["id", "disabled"];
-const _hoisted_7$6 = { class: "nx-actions" };
-const _hoisted_8$6 = ["disabled"];
+const _hoisted_3$b = ["for"];
+const _hoisted_4$9 = ["id", "placeholder", "disabled"];
+const _hoisted_5$8 = ["for"];
+const _hoisted_6$7 = ["id", "disabled"];
+const _hoisted_7$7 = { class: "nx-actions" };
+const _hoisted_8$7 = ["disabled"];
 const _hoisted_9$6 = ["disabled"];
 const _hoisted_10$5 = {
   key: 1,
@@ -25379,7 +25379,7 @@ const _hoisted_11$4 = {
   key: 1,
   class: "nx-loading"
 };
-const _sfc_main$c = /* @__PURE__ */ defineComponent({
+const _sfc_main$f = /* @__PURE__ */ defineComponent({
   __name: "NextPrompt",
   props: {
     task: {}
@@ -25448,12 +25448,12 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
     }
     return (_ctx, _cache) => {
       var _a2;
-      return __props.task ? (openBlock(), createElementBlock("div", _hoisted_1$b, [
-        isClosed.value ? (openBlock(), createElementBlock("div", _hoisted_2$8, " Task is closed — spawning a follow-on will reopen the thread. ")) : createCommentVNode("", true),
+      return __props.task ? (openBlock(), createElementBlock("div", _hoisted_1$e, [
+        isClosed.value ? (openBlock(), createElementBlock("div", _hoisted_2$c, " Task is closed — spawning a follow-on will reopen the thread. ")) : createCommentVNode("", true),
         createBaseVNode("label", {
           class: "nx-label",
           for: `nx-headline-${id.value}`
-        }, "Child task title (optional)", 8, _hoisted_3$8),
+        }, "Child task title (optional)", 8, _hoisted_3$b),
         withDirectives(createBaseVNode("input", {
           id: `nx-headline-${id.value}`,
           class: "nx-headline-input",
@@ -25462,13 +25462,13 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
           placeholder: ((_a2 = __props.task) == null ? void 0 : _a2.headline) ? `${__props.task.headline.slice(0, 50)} — continue` : "Leave blank to use server default",
           disabled: _submitLoading.value,
           "data-nx-headline": ""
-        }, null, 8, _hoisted_4$7), [
+        }, null, 8, _hoisted_4$9), [
           [vModelText, headlineInput.value]
         ]),
         createBaseVNode("label", {
           class: "nx-label",
           for: `nx-draft-${id.value}`
-        }, "Instructions for the follow-on task", 8, _hoisted_5$6),
+        }, "Instructions for the follow-on task", 8, _hoisted_5$8),
         withDirectives(createBaseVNode("textarea", {
           id: `nx-draft-${id.value}`,
           class: "nx-textarea",
@@ -25477,17 +25477,17 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
           placeholder: "What should the worker do next? The current session context is inherited.",
           disabled: _submitLoading.value,
           "data-nx-textarea": ""
-        }, null, 8, _hoisted_6$6), [
+        }, null, 8, _hoisted_6$7), [
           [vModelText, draft.value]
         ]),
-        createBaseVNode("div", _hoisted_7$6, [
+        createBaseVNode("div", _hoisted_7$7, [
           createBaseVNode("button", {
             type: "button",
             class: "nx-btn is-primary",
             disabled: _submitLoading.value || !hasDraft.value,
             onClick: submit,
             "data-nx-submit": ""
-          }, "↳ Spawn follow-on", 8, _hoisted_8$6),
+          }, "↳ Spawn follow-on", 8, _hoisted_8$7),
           hasDraft.value ? (openBlock(), createElementBlock("button", {
             key: 0,
             type: "button",
@@ -25509,21 +25509,21 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const NextPrompt = /* @__PURE__ */ _export_sfc(_sfc_main$c, [["__scopeId", "data-v-f294d27a"]]);
-const _hoisted_1$a = { class: "ev-top-row" };
-const _hoisted_2$7 = {
+const NextPrompt = /* @__PURE__ */ _export_sfc(_sfc_main$f, [["__scopeId", "data-v-f294d27a"]]);
+const _hoisted_1$d = { class: "ev-top-row" };
+const _hoisted_2$b = {
   role: "tablist",
   class: "ev-tab-bar"
 };
-const _hoisted_3$7 = ["aria-selected"];
-const _hoisted_4$6 = ["aria-selected"];
-const _hoisted_5$5 = ["aria-selected"];
-const _hoisted_6$5 = { class: "ev-action-slot" };
-const _hoisted_7$5 = {
+const _hoisted_3$a = ["aria-selected"];
+const _hoisted_4$8 = ["aria-selected"];
+const _hoisted_5$7 = ["aria-selected"];
+const _hoisted_6$6 = { class: "ev-action-slot" };
+const _hoisted_7$6 = {
   key: 0,
   class: "ev-pane ev-loading"
 };
-const _hoisted_8$5 = {
+const _hoisted_8$6 = {
   key: 1,
   class: "ev-pane"
 };
@@ -25535,7 +25535,7 @@ const _hoisted_10$4 = {
   key: 3,
   class: "ev-pane ev-pane-next"
 };
-const _sfc_main$b = /* @__PURE__ */ defineComponent({
+const _sfc_main$e = /* @__PURE__ */ defineComponent({
   __name: "EnvelopeView",
   props: {
     resource: {}
@@ -25643,29 +25643,29 @@ const _sfc_main$b = /* @__PURE__ */ defineComponent({
           onRename: _cache[0] || (_cache[0] = ($event) => onActionDone("rename", taskId.value)),
           onProjectChange: _cache[1] || (_cache[1] = ($event) => onActionDone("project", taskId.value))
         }, null, 8, ["task"]),
-        createBaseVNode("div", _hoisted_1$a, [
-          createBaseVNode("div", _hoisted_2$7, [
+        createBaseVNode("div", _hoisted_1$d, [
+          createBaseVNode("div", _hoisted_2$b, [
             createBaseVNode("button", {
               role: "tab",
               class: normalizeClass(["tasks-view-tab ev-tab", { "is-active": subView.value === "task" }]),
               "aria-selected": subView.value === "task",
               onClick: _cache[2] || (_cache[2] = withModifiers(($event) => setSubView("task"), ["stop"]))
-            }, "Task", 10, _hoisted_3$7),
+            }, "Task", 10, _hoisted_3$a),
             createBaseVNode("button", {
               role: "tab",
               class: normalizeClass(["tasks-view-tab ev-tab", { "is-active": subView.value === "report" }]),
               "aria-selected": subView.value === "report",
               onClick: _cache[3] || (_cache[3] = withModifiers(($event) => setSubView("report"), ["stop"]))
-            }, "Report", 10, _hoisted_4$6),
+            }, "Report", 10, _hoisted_4$8),
             createBaseVNode("button", {
               role: "tab",
               class: normalizeClass(["tasks-view-tab ev-tab", { "is-active": subView.value === "next" }]),
               "aria-selected": subView.value === "next",
               onClick: _cache[4] || (_cache[4] = withModifiers(($event) => setSubView("next"), ["stop"])),
               "data-ev-tab": "next"
-            }, "Next", 10, _hoisted_5$5)
+            }, "Next", 10, _hoisted_5$7)
           ]),
-          createBaseVNode("div", _hoisted_6$5, [
+          createBaseVNode("div", _hoisted_6$6, [
             createVNode(TaskActions, {
               task: task.value,
               cache: cache.value,
@@ -25673,9 +25673,9 @@ const _sfc_main$b = /* @__PURE__ */ defineComponent({
             }, null, 8, ["task", "cache"])
           ])
         ]),
-        !chain.value && !task.value ? (openBlock(), createElementBlock("div", _hoisted_7$5, [..._cache[5] || (_cache[5] = [
+        !chain.value && !task.value ? (openBlock(), createElementBlock("div", _hoisted_7$6, [..._cache[5] || (_cache[5] = [
           createBaseVNode("div", { class: "task-panel-loading" }, "Loading…", -1)
-        ])])) : subView.value === "task" ? (openBlock(), createElementBlock("div", _hoisted_8$5, [
+        ])])) : subView.value === "task" ? (openBlock(), createElementBlock("div", _hoisted_8$6, [
           createVNode(EnvelopeSections, {
             chain: chain.value,
             onOpenTask
@@ -25692,17 +25692,17 @@ const _sfc_main$b = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const EnvelopeView = /* @__PURE__ */ _export_sfc(_sfc_main$b, [["__scopeId", "data-v-cc450b21"]]);
-const _hoisted_1$9 = { class: "file-view-root" };
-const _sfc_main$a = /* @__PURE__ */ defineComponent({
+const EnvelopeView = /* @__PURE__ */ _export_sfc(_sfc_main$e, [["__scopeId", "data-v-cc450b21"]]);
+const _hoisted_1$c = { class: "file-view-root" };
+const _sfc_main$d = /* @__PURE__ */ defineComponent({
   __name: "FileView",
   props: {
     resource: {}
   },
   setup(__props) {
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$9, [
-        __props.resource.kind === "file" ? (openBlock(), createBlock(_sfc_main$f, {
+      return openBlock(), createElementBlock("div", _hoisted_1$c, [
+        __props.resource.kind === "file" ? (openBlock(), createBlock(_sfc_main$i, {
           key: 0,
           path: __props.resource.path,
           branch: __props.resource.branch,
@@ -25712,7 +25712,7 @@ const _sfc_main$a = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const FileView = /* @__PURE__ */ _export_sfc(_sfc_main$a, [["__scopeId", "data-v-187f5cbd"]]);
+const FileView = /* @__PURE__ */ _export_sfc(_sfc_main$d, [["__scopeId", "data-v-187f5cbd"]]);
 function passesFilter(t, filter) {
   if (filter === "all") return true;
   const s = (t.status || "").toLowerCase();
@@ -25893,23 +25893,23 @@ function createBulkBar(tasksTreeEl, getBulkSelected, getMultiSelectActive, setMu
   }
   return bar;
 }
-const _hoisted_1$8 = {
+const _hoisted_1$b = {
   key: 0,
   class: "tasks-loading"
 };
-const _hoisted_2$6 = {
+const _hoisted_2$a = {
   key: 1,
   class: "tasks-tree-empty"
 };
-const _hoisted_3$6 = ["data-group-id", "data-project-key"];
-const _hoisted_4$5 = ["onClick"];
-const _hoisted_5$4 = { class: "tasks-current-group-name" };
-const _hoisted_6$4 = { class: "tasks-current-group-count" };
-const _hoisted_7$4 = {
+const _hoisted_3$9 = ["data-group-id", "data-project-key"];
+const _hoisted_4$7 = ["onClick"];
+const _hoisted_5$6 = { class: "tasks-current-group-name" };
+const _hoisted_6$5 = { class: "tasks-current-group-count" };
+const _hoisted_7$5 = {
   key: 0,
   class: "tasks-current-group-body"
 };
-const _hoisted_8$4 = {
+const _hoisted_8$5 = {
   key: 0,
   class: "tasks-loading"
 };
@@ -25943,7 +25943,7 @@ const _hoisted_20$3 = { class: "count count-stuck" };
 const _hoisted_21$3 = { class: "count count-closed" };
 const _hoisted_22$3 = { class: "tasks-project-card-foot" };
 const _hoisted_23$3 = { class: "tasks-project-card-touched" };
-const _sfc_main$9 = /* @__PURE__ */ defineComponent({
+const _sfc_main$c = /* @__PURE__ */ defineComponent({
   __name: "TaskPickerTree",
   setup(__props) {
     const tasksStore = useTasksStore();
@@ -26110,7 +26110,7 @@ const _sfc_main$9 = /* @__PURE__ */ defineComponent({
         class: normalizeClass(["tasks-tree", { "is-multiselect-active": unref(tasksStore).multiSelectActive }])
       }, [
         unref(tasksStore).view === "all" ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-          !unref(tasksStore).loaded ? (openBlock(), createElementBlock("div", _hoisted_1$8, "Loading…")) : groups.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_2$6, "No tasks match this filter.")) : (openBlock(true), createElementBlock(Fragment, { key: 2 }, renderList(groups.value, (group) => {
+          !unref(tasksStore).loaded ? (openBlock(), createElementBlock("div", _hoisted_1$b, "Loading…")) : groups.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_2$a, "No tasks match this filter.")) : (openBlock(true), createElementBlock(Fragment, { key: 2 }, renderList(groups.value, (group) => {
             return openBlock(), createElementBlock("div", {
               key: group.key,
               class: normalizeClass(["tasks-current-group", { "is-collapsed": group.isCollapsed }]),
@@ -26122,12 +26122,12 @@ const _sfc_main$9 = /* @__PURE__ */ defineComponent({
                 onClick: ($event) => toggleGroup(group.key)
               }, [
                 _cache[0] || (_cache[0] = createBaseVNode("span", { class: "tasks-current-group-chevron" }, null, -1)),
-                createBaseVNode("span", _hoisted_5$4, toDisplayString(group.displayName), 1),
-                createBaseVNode("span", _hoisted_6$4, toDisplayString(group.rows.length), 1)
-              ], 8, _hoisted_4$5),
-              !group.isCollapsed ? (openBlock(), createElementBlock("div", _hoisted_7$4, [
+                createBaseVNode("span", _hoisted_5$6, toDisplayString(group.displayName), 1),
+                createBaseVNode("span", _hoisted_6$5, toDisplayString(group.rows.length), 1)
+              ], 8, _hoisted_4$7),
+              !group.isCollapsed ? (openBlock(), createElementBlock("div", _hoisted_7$5, [
                 (openBlock(true), createElementBlock(Fragment, null, renderList(group.rows, (flatRow) => {
-                  return openBlock(), createBlock(_sfc_main$p, {
+                  return openBlock(), createBlock(_sfc_main$s, {
                     key: flatRow.task.id,
                     task: flatRow.task,
                     depth: flatRow.depth,
@@ -26144,10 +26144,10 @@ const _sfc_main$9 = /* @__PURE__ */ defineComponent({
                   }, null, 8, ["task", "depth", "marker", "has-children", "is-expanded", "selectable", "checked", "default-status"]);
                 }), 128))
               ])) : createCommentVNode("", true)
-            ], 10, _hoisted_3$6);
+            ], 10, _hoisted_3$9);
           }), 128))
         ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-          !unref(projectsStore).listLoaded ? (openBlock(), createElementBlock("div", _hoisted_8$4, "Loading projects…")) : projectCards.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_9$4, [..._cache[1] || (_cache[1] = [
+          !unref(projectsStore).listLoaded ? (openBlock(), createElementBlock("div", _hoisted_8$5, "Loading projects…")) : projectCards.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_9$4, [..._cache[1] || (_cache[1] = [
             createTextVNode(" No projects yet. Tag a task with ", -1),
             createBaseVNode("code", null, "project: <slug>", -1),
             createTextVNode(". ", -1)
@@ -26186,35 +26186,35 @@ const _sfc_main$9 = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$7 = {
+const _hoisted_1$a = {
   id: "tasks-panel",
   class: "tasks-panel"
 };
-const _hoisted_2$5 = {
+const _hoisted_2$9 = {
   class: "tasks-view-tabs",
   id: "tasks-view-tabs",
   role: "tablist",
   "aria-label": "Open panel view"
 };
-const _hoisted_3$5 = ["aria-selected"];
-const _hoisted_4$4 = ["aria-selected"];
-const _hoisted_5$3 = ["aria-selected"];
-const _hoisted_6$3 = {
+const _hoisted_3$8 = ["aria-selected"];
+const _hoisted_4$6 = ["aria-selected"];
+const _hoisted_5$5 = ["aria-selected"];
+const _hoisted_6$4 = {
   key: 0,
   class: "tasks-toolbar"
 };
-const _hoisted_7$3 = {
+const _hoisted_7$4 = {
   class: "tasks-filter-chips",
   id: "tasks-filter-chips",
   role: "tablist",
   "aria-label": "Filter tasks by status"
 };
-const _hoisted_8$3 = { class: "tasks-toolbar-right" };
+const _hoisted_8$4 = { class: "tasks-toolbar-right" };
 const _hoisted_9$3 = {
   class: "tasks-sidebar",
   id: "tasks-sidebar"
 };
-const _sfc_main$8 = /* @__PURE__ */ defineComponent({
+const _sfc_main$b = /* @__PURE__ */ defineComponent({
   __name: "TasksPage",
   setup(__props) {
     const tasksStore = useTasksStore();
@@ -26303,8 +26303,8 @@ const _sfc_main$8 = /* @__PURE__ */ defineComponent({
       unwatchLive == null ? void 0 : unwatchLive();
     });
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$7, [
-        createBaseVNode("div", _hoisted_2$5, [
+      return openBlock(), createElementBlock("div", _hoisted_1$a, [
+        createBaseVNode("div", _hoisted_2$9, [
           createBaseVNode("button", {
             type: "button",
             class: normalizeClass(["tasks-view-tab", { "is-active": unref(tasksStore).view === "projects" }]),
@@ -26312,7 +26312,7 @@ const _sfc_main$8 = /* @__PURE__ */ defineComponent({
             role: "tab",
             "aria-selected": unref(tasksStore).view === "projects" ? "true" : "false",
             onClick: _cache[0] || (_cache[0] = ($event) => setView("projects"))
-          }, "Projects", 10, _hoisted_3$5),
+          }, "Projects", 10, _hoisted_3$8),
           createBaseVNode("button", {
             type: "button",
             class: normalizeClass(["tasks-view-tab", { "is-active": unref(tasksStore).view === "all" }]),
@@ -26320,7 +26320,7 @@ const _sfc_main$8 = /* @__PURE__ */ defineComponent({
             role: "tab",
             "aria-selected": unref(tasksStore).view === "all" ? "true" : "false",
             onClick: _cache[1] || (_cache[1] = ($event) => setView("all"))
-          }, "Tasks", 10, _hoisted_4$4),
+          }, "Tasks", 10, _hoisted_4$6),
           createBaseVNode("button", {
             type: "button",
             class: normalizeClass(["tasks-view-tab", { "is-active": unref(tasksStore).view === "chats" }]),
@@ -26328,10 +26328,10 @@ const _sfc_main$8 = /* @__PURE__ */ defineComponent({
             role: "tab",
             "aria-selected": unref(tasksStore).view === "chats" ? "true" : "false",
             onClick: _cache[2] || (_cache[2] = ($event) => setView("chats"))
-          }, "Chats", 10, _hoisted_5$3)
+          }, "Chats", 10, _hoisted_5$5)
         ]),
-        unref(tasksStore).view !== "chats" ? (openBlock(), createElementBlock("div", _hoisted_6$3, [
-          createBaseVNode("div", _hoisted_7$3, [
+        unref(tasksStore).view !== "chats" ? (openBlock(), createElementBlock("div", _hoisted_6$4, [
+          createBaseVNode("div", _hoisted_7$4, [
             createBaseVNode("button", {
               type: "button",
               class: normalizeClass(["tasks-filter-chip", { "is-active": unref(tasksStore).filter === "all" }]),
@@ -26363,7 +26363,7 @@ const _sfc_main$8 = /* @__PURE__ */ defineComponent({
               onClick: _cache[7] || (_cache[7] = ($event) => unref(tasksStore).filter = "failed")
             }, "Failed", 2)
           ]),
-          createBaseVNode("div", _hoisted_8$3, [
+          createBaseVNode("div", _hoisted_8$4, [
             createBaseVNode("button", {
               id: "tasks-new-btn",
               class: "tasks-toolbar-btn",
@@ -26382,7 +26382,7 @@ const _sfc_main$8 = /* @__PURE__ */ defineComponent({
           ])
         ])) : createCommentVNode("", true),
         createBaseVNode("div", _hoisted_9$3, [
-          unref(tasksStore).view !== "chats" ? (openBlock(), createBlock(_sfc_main$9, { key: 0 })) : (openBlock(), createBlock(_sfc_main$t, {
+          unref(tasksStore).view !== "chats" ? (openBlock(), createBlock(_sfc_main$c, { key: 0 })) : (openBlock(), createBlock(_sfc_main$w, {
             key: 1,
             "active-chat-id": "",
             onOpen: onChatOpen,
@@ -26411,216 +26411,313 @@ function save(key, value) {
   }
 }
 const useFilesStore = /* @__PURE__ */ defineStore("files", () => {
-  const currentPath = /* @__PURE__ */ ref(load("currentPath", ""));
   const currentDir = /* @__PURE__ */ ref(load("currentDir", "."));
   const selectedBranch = /* @__PURE__ */ ref(load("selectedBranch", ""));
   const loaded = /* @__PURE__ */ ref(false);
-  watch(currentPath, (v2) => save("currentPath", v2));
   watch(currentDir, (v2) => save("currentDir", v2));
   watch(selectedBranch, (v2) => save("selectedBranch", v2));
-  return { currentPath, currentDir, selectedBranch, loaded };
+  const entries = /* @__PURE__ */ ref([]);
+  const loading = /* @__PURE__ */ ref(false);
+  const error = /* @__PURE__ */ ref(null);
+  const branches = /* @__PURE__ */ ref([]);
+  const headBranch = /* @__PURE__ */ ref("");
+  const activeRepoRoot = /* @__PURE__ */ ref(".");
+  const rootLabel = /* @__PURE__ */ ref("");
+  const hasRepo = /* @__PURE__ */ ref(false);
+  async function loadDirectory(dirPath) {
+    currentDir.value = dirPath || ".";
+    loading.value = true;
+    error.value = null;
+    entries.value = [];
+    try {
+      let url = "/api/files/list?path=" + encodeURIComponent(currentDir.value);
+      if (selectedBranch.value) url += "&branch=" + encodeURIComponent(selectedBranch.value);
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "failed");
+      if (data.root && data.root !== activeRepoRoot.value) {
+        activeRepoRoot.value = data.root;
+        selectedBranch.value = "";
+      }
+      hasRepo.value = !!data.hasRepo;
+      headBranch.value = data.current || "";
+      entries.value = data.entries;
+    } catch (err) {
+      error.value = String(err instanceof Error ? err.message : err);
+    } finally {
+      loading.value = false;
+    }
+  }
+  async function refreshBranches() {
+    try {
+      const res = await fetch(
+        "/api/git/branches?path=" + encodeURIComponent(currentDir.value || ".")
+      );
+      const data = await res.json();
+      if (!data.ok) {
+        hasRepo.value = false;
+        branches.value = [];
+        selectedBranch.value = "";
+        headBranch.value = "";
+        return;
+      }
+      const hasR = data.hasRepo !== false && (data.branches || []).length > 0;
+      hasRepo.value = hasR;
+      if (hasR) {
+        if (data.root) activeRepoRoot.value = data.root;
+        if (data.rootLabel) rootLabel.value = data.rootLabel;
+        headBranch.value = data.current || "";
+        branches.value = data.branches || [];
+        if (!selectedBranch.value) selectedBranch.value = headBranch.value;
+      } else {
+        branches.value = [];
+        selectedBranch.value = "";
+        headBranch.value = "";
+      }
+    } catch {
+      hasRepo.value = false;
+      branches.value = [];
+    }
+  }
+  return {
+    currentDir,
+    selectedBranch,
+    loaded,
+    entries,
+    loading,
+    error,
+    branches,
+    headBranch,
+    activeRepoRoot,
+    rootLabel,
+    hasRepo,
+    loadDirectory,
+    refreshBranches
+  };
 });
+const _hoisted_1$9 = ["title", "hidden", "value"];
+const _hoisted_2$8 = ["value"];
+const _hoisted_3$7 = ["value"];
+const _sfc_main$a = /* @__PURE__ */ defineComponent({
+  __name: "FileBranchSelect",
+  props: {
+    branches: {},
+    headBranch: {},
+    selectedBranch: {},
+    rootLabel: {},
+    hasRepo: { type: Boolean }
+  },
+  emits: ["change"],
+  setup(__props) {
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("select", {
+        id: "files-branch-select",
+        class: "files-branch-select",
+        title: __props.rootLabel ? "Repo: " + __props.rootLabel : "Branch",
+        hidden: !__props.hasRepo,
+        value: __props.selectedBranch,
+        onChange: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("change", $event.target.value))
+      }, [
+        __props.selectedBranch && !__props.branches.includes(__props.selectedBranch) ? (openBlock(), createElementBlock("option", {
+          key: 0,
+          value: __props.selectedBranch
+        }, toDisplayString(__props.selectedBranch), 9, _hoisted_2$8)) : createCommentVNode("", true),
+        (openBlock(true), createElementBlock(Fragment, null, renderList(__props.branches, (b2) => {
+          return openBlock(), createElementBlock("option", {
+            key: b2,
+            value: b2
+          }, toDisplayString(b2 === __props.headBranch ? b2 + " (current)" : b2), 9, _hoisted_3$7);
+        }), 128))
+      ], 40, _hoisted_1$9);
+    };
+  }
+});
+const _hoisted_1$8 = {
+  id: "files-breadcrumb",
+  class: "files-breadcrumb"
+};
+const _hoisted_2$7 = ["onClick"];
+const _sfc_main$9 = /* @__PURE__ */ defineComponent({
+  __name: "FileBreadcrumb",
+  props: {
+    dirPath: {}
+  },
+  emits: ["navigate"],
+  setup(__props) {
+    function segments(dirPath) {
+      if (!dirPath || dirPath === ".") return [];
+      return dirPath.split("/").map((label, i, parts) => ({
+        label,
+        path: parts.slice(0, i + 1).join("/")
+      }));
+    }
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("div", _hoisted_1$8, [
+        createBaseVNode("button", {
+          type: "button",
+          class: "files-crumb-btn",
+          onClick: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("navigate", "."))
+        }, "~"),
+        (openBlock(true), createElementBlock(Fragment, null, renderList(segments(__props.dirPath), (seg) => {
+          return openBlock(), createElementBlock(Fragment, {
+            key: seg.path
+          }, [
+            _cache[1] || (_cache[1] = createBaseVNode("span", { class: "files-crumb-sep" }, " / ", -1)),
+            createBaseVNode("button", {
+              type: "button",
+              class: "files-crumb-btn",
+              onClick: ($event) => _ctx.$emit("navigate", seg.path)
+            }, toDisplayString(seg.label), 9, _hoisted_2$7)
+          ], 64);
+        }), 128))
+      ]);
+    };
+  }
+});
+const FileBreadcrumb = /* @__PURE__ */ _export_sfc(_sfc_main$9, [["__scopeId", "data-v-a95e6a0f"]]);
+const _hoisted_1$7 = ["data-path", "data-type", "draggable"];
+const _hoisted_2$6 = { class: "files-item-icon" };
+const _hoisted_3$6 = ["title"];
+const _hoisted_4$5 = {
+  key: 0,
+  class: "files-item-right"
+};
+const _hoisted_5$4 = {
+  key: 0,
+  class: "files-item-size"
+};
+const _sfc_main$8 = /* @__PURE__ */ defineComponent({
+  __name: "FileRow",
+  props: {
+    entry: {}
+  },
+  emits: ["open", "throw-open"],
+  setup(__props, { emit: __emit }) {
+    const props = __props;
+    const emit2 = __emit;
+    function onDragStart(ev) {
+      if (!ev.dataTransfer) return;
+      const ref2 = JSON.stringify({ kind: "file", path: props.entry.path });
+      ev.dataTransfer.setData("application/x-caravel-ref", ref2);
+      ev.dataTransfer.setData("text/plain", props.entry.path);
+      ev.dataTransfer.effectAllowed = "copy";
+    }
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("button", {
+        type: "button",
+        class: "files-item",
+        "data-path": __props.entry.path,
+        "data-type": __props.entry.type,
+        draggable: __props.entry.type === "file" ? true : void 0,
+        onClick: _cache[1] || (_cache[1] = ($event) => emit2("open", __props.entry.path, __props.entry.type)),
+        onDragstart: onDragStart
+      }, [
+        createBaseVNode("span", _hoisted_2$6, toDisplayString(unref(fileIcon)(__props.entry)), 1),
+        createBaseVNode("span", {
+          class: "files-item-name",
+          title: __props.entry.isSymlink ? "symlink" : void 0
+        }, toDisplayString(__props.entry.name) + toDisplayString(__props.entry.isSymlink ? " ↗" : ""), 9, _hoisted_3$6),
+        __props.entry.type === "file" ? (openBlock(), createElementBlock("span", _hoisted_4$5, [
+          __props.entry.size != null ? (openBlock(), createElementBlock("span", _hoisted_5$4, toDisplayString(unref(fmtSize)(__props.entry.size)), 1)) : createCommentVNode("", true),
+          createBaseVNode("button", {
+            type: "button",
+            class: "files-throw-btn",
+            title: "Open in other group",
+            onClick: _cache[0] || (_cache[0] = withModifiers(($event) => emit2("throw-open", __props.entry.path), ["stop"]))
+          }, "⇥")
+        ])) : createCommentVNode("", true)
+      ], 40, _hoisted_1$7);
+    };
+  }
+});
+const FileRow = /* @__PURE__ */ _export_sfc(_sfc_main$8, [["__scopeId", "data-v-da0642f8"]]);
 const _hoisted_1$6 = {
   id: "files-panel",
   class: "files-panel"
 };
+const _hoisted_2$5 = { class: "files-toolbar" };
+const _hoisted_3$5 = { class: "files-toolbar-row files-toolbar-row-branch" };
+const _hoisted_4$4 = { class: "files-toolbar-row files-toolbar-row-crumb" };
+const _hoisted_5$3 = {
+  class: "files-list",
+  id: "files-list"
+};
+const _hoisted_6$3 = {
+  key: 0,
+  class: "files-loading"
+};
+const _hoisted_7$3 = {
+  key: 1,
+  class: "files-loading"
+};
+const _hoisted_8$3 = {
+  key: 2,
+  class: "files-loading"
+};
 const _sfc_main$7 = /* @__PURE__ */ defineComponent({
   __name: "FilesPage",
   setup(__props) {
-    const filesStore = useFilesStore();
-    let filesList = null;
-    let filesBreadcrumb = null;
-    let filesBranchSelect = null;
-    let filesCurrentDir = filesStore.currentDir;
-    let filesActiveRepoRoot = ".";
-    let filesHeadBranch = "";
-    let filesSelectedBranch = filesStore.selectedBranch;
-    let filesHasRepo = false;
     const ws = useWorkspaceStore();
-    function renderBreadcrumb(dirPath) {
-      if (!filesBreadcrumb) return;
-      filesBreadcrumb.textContent = "";
-      const rootBtn = document.createElement("button");
-      rootBtn.type = "button";
-      rootBtn.textContent = "~";
-      rootBtn.addEventListener("click", () => loadDirectory("."));
-      filesBreadcrumb.appendChild(rootBtn);
-      if (dirPath && dirPath !== ".") {
-        const parts = dirPath.split("/");
-        for (let i = 0; i < parts.length; i++) {
-          const sep = document.createElement("span");
-          sep.textContent = " / ";
-          filesBreadcrumb.appendChild(sep);
-          const partBtn = document.createElement("button");
-          partBtn.type = "button";
-          partBtn.textContent = parts[i];
-          const partPath = parts.slice(0, i + 1).join("/");
-          partBtn.addEventListener("click", () => loadDirectory(partPath));
-          filesBreadcrumb.appendChild(partBtn);
-        }
-      }
+    const files = useFilesStore();
+    function onBranchChange(branch) {
+      files.selectedBranch = branch;
+      files.loadDirectory(files.currentDir);
     }
-    function applyRepoVisibility(hasRepo) {
-      filesHasRepo = !!hasRepo;
-      if (filesBranchSelect) filesBranchSelect.hidden = !filesHasRepo;
-      if (!filesHasRepo) {
-        filesSelectedBranch = "";
-        filesHeadBranch = "";
-      }
+    function onNavigate(path) {
+      files.loadDirectory(path);
     }
-    async function refreshBranchSelector() {
-      if (!filesBranchSelect) return;
-      try {
-        const res = await fetch("/api/git/branches?path=" + encodeURIComponent(filesCurrentDir || "."));
-        const data = await res.json();
-        if (!data.ok) {
-          filesBranchSelect.innerHTML = "";
-          applyRepoVisibility(false);
-          return;
-        }
-        applyRepoVisibility(data.hasRepo !== false && (data.branches || []).length > 0);
-        if (!filesHasRepo) {
-          filesBranchSelect.innerHTML = "";
-          return;
-        }
-        filesActiveRepoRoot = data.root || ".";
-        filesHeadBranch = data.current || "";
-        if (!filesSelectedBranch) filesSelectedBranch = filesHeadBranch;
-        const opts = [];
-        let hasSelected = false;
-        for (const b2 of data.branches || []) {
-          const label = b2 === filesHeadBranch ? b2 + " (current)" : b2;
-          const sel = b2 === filesSelectedBranch ? " selected" : "";
-          if (b2 === filesSelectedBranch) hasSelected = true;
-          opts.push('<option value="' + escHtml(b2) + '"' + sel + ">" + escHtml(label) + "</option>");
-        }
-        if (!hasSelected && filesSelectedBranch) {
-          opts.unshift(
-            '<option value="' + escHtml(filesSelectedBranch) + '" selected>' + escHtml(filesSelectedBranch) + "</option>"
-          );
-        }
-        filesBranchSelect.innerHTML = opts.join("");
-        filesBranchSelect.title = "Repo: " + (data.rootLabel || data.root || "~");
-      } catch (_2) {
-        if (filesBranchSelect) filesBranchSelect.innerHTML = "";
-        applyRepoVisibility(false);
-      }
-    }
-    async function loadDirectory(dirPath) {
-      filesCurrentDir = dirPath || ".";
-      filesStore.currentDir = filesCurrentDir;
-      filesStore.currentPath = "";
-      renderBreadcrumb(filesCurrentDir);
-      if (!filesList) return;
-      filesList.innerHTML = '<div class="files-loading">Loading...</div>';
-      try {
-        let url = "/api/files/list?path=" + encodeURIComponent(filesCurrentDir);
-        if (filesSelectedBranch) url += "&branch=" + encodeURIComponent(filesSelectedBranch);
-        const res = await fetch(url);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "failed");
-        applyRepoVisibility(data.hasRepo);
-        if (data.root && data.root !== filesActiveRepoRoot) {
-          filesActiveRepoRoot = data.root;
-          filesSelectedBranch = "";
-          if (filesHasRepo) await refreshBranchSelector();
-        } else if (!filesActiveRepoRoot) {
-          filesActiveRepoRoot = data.root || ".";
-          if (filesHasRepo) await refreshBranchSelector();
-        }
-        filesHeadBranch = data.current || "";
-        if (!data.entries.length) {
-          filesList.innerHTML = '<div class="files-loading">Empty directory</div>';
-          return;
-        }
-        filesList.textContent = "";
-        for (const entry of data.entries) {
-          const item = document.createElement("button");
-          item.type = "button";
-          item.className = "files-item";
-          item.dataset.path = entry.path;
-          item.dataset.type = entry.type;
-          const icon = document.createElement("span");
-          icon.className = "files-item-icon";
-          icon.textContent = fileIcon(entry);
-          item.appendChild(icon);
-          const name = document.createElement("span");
-          name.className = "files-item-name";
-          name.textContent = entry.name + (entry.isSymlink ? " ↗" : "");
-          if (entry.isSymlink) name.title = "symlink";
-          item.appendChild(name);
-          if (entry.type === "file" && entry.size != null) {
-            const size = document.createElement("span");
-            size.className = "files-item-size";
-            size.textContent = fmtSize(entry.size);
-            item.appendChild(size);
-          }
-          if (entry.type === "file") {
-            const throwBtn = document.createElement("button");
-            throwBtn.type = "button";
-            throwBtn.className = "files-throw-btn";
-            throwBtn.textContent = "⇥";
-            throwBtn.title = "Open in other group";
-            throwBtn.addEventListener("click", (ev) => {
-              ev.stopPropagation();
-              ws.open({ kind: "file", path: entry.path }, { side: true });
-            });
-            item.appendChild(throwBtn);
-            item.draggable = true;
-            item.addEventListener("dragstart", (ev) => {
-              if (!ev.dataTransfer) return;
-              const ref2 = JSON.stringify({ kind: "file", path: entry.path });
-              ev.dataTransfer.setData("application/x-caravel-ref", ref2);
-              ev.dataTransfer.setData("text/plain", entry.path);
-              ev.dataTransfer.effectAllowed = "copy";
-            });
-          }
-          item.addEventListener("click", () => {
-            if (entry.type === "directory") {
-              loadDirectory(entry.path);
-            } else {
-              ws.open({ kind: "file", path: entry.path }, { preview: true });
-            }
-          });
-          filesList.appendChild(item);
-        }
-      } catch (err) {
-        if (filesList) {
-          filesList.innerHTML = '<div class="files-loading">Error: ' + escHtml(String(err instanceof Error ? err.message : err)) + "</div>";
-        }
-      }
-    }
-    onMounted(() => {
-      filesList = document.getElementById("files-list");
-      filesBreadcrumb = document.getElementById("files-breadcrumb");
-      filesBranchSelect = document.getElementById("files-branch-select");
-      if (filesBranchSelect) {
-        filesBranchSelect.addEventListener("change", () => {
-          filesSelectedBranch = filesBranchSelect.value || "";
-          loadDirectory(filesCurrentDir);
-        });
-      }
-      if (!filesStore.loaded) {
-        filesStore.loaded = true;
-        if (filesStore.currentPath) {
-          ws.open({ kind: "file", path: filesStore.currentPath });
-          const dir = filesStore.currentPath.includes("/") ? filesStore.currentPath.split("/").slice(0, -1).join("/") || "." : ".";
-          refreshBranchSelector().then(() => loadDirectory(dir));
-        } else if (filesStore.currentDir !== ".") {
-          refreshBranchSelector().then(() => loadDirectory(filesStore.currentDir));
-        } else {
-          refreshBranchSelector().then(() => loadDirectory("."));
-        }
+    function onOpen(path, type2) {
+      if (type2 === "directory") {
+        files.loadDirectory(path);
       } else {
-        const restoreDir = filesStore.currentDir;
-        filesCurrentDir = restoreDir;
-        refreshBranchSelector().then(() => loadDirectory(restoreDir));
+        ws.open({ kind: "file", path }, { preview: true });
+      }
+    }
+    function onThrowOpen(path) {
+      ws.open({ kind: "file", path }, { side: true });
+    }
+    onMounted(async () => {
+      files.loaded = true;
+      const branchBefore = files.selectedBranch;
+      await Promise.all([
+        files.loadDirectory(files.currentDir),
+        files.refreshBranches()
+      ]);
+      if (files.selectedBranch !== branchBefore) {
+        await files.loadDirectory(files.currentDir);
       }
     });
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$6, [..._cache[0] || (_cache[0] = [
-        createStaticVNode('<div class="files-toolbar"><div class="files-toolbar-row files-toolbar-row-branch"><select id="files-branch-select" class="files-branch-select" title="Branch" hidden></select></div><div class="files-toolbar-row files-toolbar-row-crumb"><div class="files-breadcrumb" id="files-breadcrumb"></div></div></div><div class="files-list" id="files-list"><div class="files-loading">Loading...</div></div>', 2)
-      ])]);
+      return openBlock(), createElementBlock("div", _hoisted_1$6, [
+        createBaseVNode("div", _hoisted_2$5, [
+          createBaseVNode("div", _hoisted_3$5, [
+            createVNode(_sfc_main$a, {
+              branches: unref(files).branches,
+              "head-branch": unref(files).headBranch,
+              "selected-branch": unref(files).selectedBranch,
+              "root-label": unref(files).rootLabel,
+              "has-repo": unref(files).hasRepo,
+              onChange: onBranchChange
+            }, null, 8, ["branches", "head-branch", "selected-branch", "root-label", "has-repo"])
+          ]),
+          createBaseVNode("div", _hoisted_4$4, [
+            createVNode(FileBreadcrumb, {
+              "dir-path": unref(files).currentDir,
+              onNavigate
+            }, null, 8, ["dir-path"])
+          ])
+        ]),
+        createBaseVNode("div", _hoisted_5$3, [
+          unref(files).loading ? (openBlock(), createElementBlock("div", _hoisted_6$3, "Loading...")) : unref(files).error ? (openBlock(), createElementBlock("div", _hoisted_7$3, "Error: " + toDisplayString(unref(files).error), 1)) : unref(files).entries.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_8$3, "Empty directory")) : (openBlock(true), createElementBlock(Fragment, { key: 3 }, renderList(unref(files).entries, (entry) => {
+            return openBlock(), createBlock(FileRow, {
+              key: entry.path,
+              entry,
+              onOpen,
+              onThrowOpen
+            }, null, 8, ["entry"]);
+          }), 128))
+        ])
+      ]);
     };
   }
 });
@@ -26642,7 +26739,7 @@ const _sfc_main$6 = /* @__PURE__ */ defineComponent({
       { immediate: true }
     );
     return (_ctx, _cache) => {
-      return __props.resource.kind === "legacy" && (__props.resource.page === "tasks" || __props.resource.page === "chat") ? (openBlock(), createBlock(_sfc_main$8, { key: 0 })) : __props.resource.kind === "legacy" && __props.resource.page === "files" ? (openBlock(), createBlock(_sfc_main$7, { key: 1 })) : createCommentVNode("", true);
+      return __props.resource.kind === "legacy" && (__props.resource.page === "tasks" || __props.resource.page === "chat") ? (openBlock(), createBlock(_sfc_main$b, { key: 0 })) : __props.resource.kind === "legacy" && __props.resource.page === "files" ? (openBlock(), createBlock(_sfc_main$7, { key: 1 })) : createCommentVNode("", true);
     };
   }
 });
@@ -26949,7 +27046,7 @@ const _sfc_main$5 = /* @__PURE__ */ defineComponent({
             _cache[5] || (_cache[5] = createBaseVNode("div", { class: "pv-section-head" }, "Family trees", -1)),
             createBaseVNode("div", _hoisted_36$1, [
               (openBlock(true), createElementBlock(Fragment, null, renderList(familyFlat.value, (flatRow) => {
-                return openBlock(), createBlock(_sfc_main$p, {
+                return openBlock(), createBlock(_sfc_main$s, {
                   key: flatRow.task.id,
                   task: flatRow.task,
                   depth: flatRow.depth,
@@ -26966,7 +27063,7 @@ const _sfc_main$5 = /* @__PURE__ */ defineComponent({
             createBaseVNode("summary", _hoisted_38$1, "Closed (" + toDisplayString(closedTasks.value.length) + ")", 1),
             createBaseVNode("div", _hoisted_39$1, [
               (openBlock(true), createElementBlock(Fragment, null, renderList(closedTasks.value, (t) => {
-                return openBlock(), createBlock(_sfc_main$p, {
+                return openBlock(), createBlock(_sfc_main$s, {
                   key: t.id,
                   task: t,
                   depth: 0,
@@ -26982,7 +27079,7 @@ const _sfc_main$5 = /* @__PURE__ */ defineComponent({
 });
 const ProjectView = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["__scopeId", "data-v-f580ba3f"]]);
 const registry = {
-  chat: _sfc_main$s,
+  chat: _sfc_main$v,
   dashboard: DashboardView,
   envelope: EnvelopeView,
   file: FileView,
@@ -27409,7 +27506,7 @@ const _sfc_main$2 = /* @__PURE__ */ defineComponent({
       }
     }
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$N, {
+      return openBlock(), createBlock(_sfc_main$Q, {
         id: "new-task-modal",
         open: unref(nt2).isOpen,
         title: modalTitle.value,
@@ -27932,7 +28029,7 @@ const _sfc_main$1 = /* @__PURE__ */ defineComponent({
       triggerSearch(draftQuery.value || ks.currentQuery);
     }
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$N, {
+      return openBlock(), createBlock(_sfc_main$Q, {
         open: unref(ks).isOpen,
         size: "lg",
         title: "Search Knowledge",
@@ -28172,16 +28269,16 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
     });
     return (_ctx, _cache) => {
       return openBlock(), createElementBlock(Fragment, null, [
-        createVNode(_sfc_main$L),
+        createVNode(_sfc_main$O),
         createVNode(_sfc_main$2),
         createVNode(_sfc_main$1),
-        createVNode(_sfc_main$K),
+        createVNode(_sfc_main$N),
         createBaseVNode("main", _hoisted_1, [
           createVNode(Workspace)
         ]),
+        createVNode(_sfc_main$M),
         createVNode(_sfc_main$J),
-        createVNode(_sfc_main$G),
-        createVNode(_sfc_main$D)
+        createVNode(_sfc_main$G)
       ], 64);
     };
   }
@@ -33094,11 +33191,7 @@ const pageStyles = String.raw`    :root {
     .files-item:hover {
       background: #ffffff0d;
     }
-    .files-item-active {
-      background: #ffffff08;
-      border-left: 2px solid #9be7ff;
-    }
-    .files-item-icon {
+.files-item-icon {
       flex-shrink: 0;
       width: 16px;
       text-align: center;
