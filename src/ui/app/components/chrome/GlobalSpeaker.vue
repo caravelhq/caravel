@@ -13,7 +13,7 @@ const { doReadAloud } = useGlobalReadAloud();
 // Gate voice-mode on the focused tab being chat, not on the route path.
 const onChat = computed(() => {
   const ref = ws.focusedActiveRef;
-  return ref?.kind === "legacy" && ref.page === "chat";
+  return ref?.kind === "chat";
 });
 
 // Read-aloud button is shown for all tabs when TTS is enabled, but disabled when

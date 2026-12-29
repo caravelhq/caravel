@@ -4906,11 +4906,7 @@ export const pageStyles = String.raw`    :root {
     .files-item:hover {
       background: #ffffff0d;
     }
-    .files-item-active {
-      background: #ffffff08;
-      border-left: 2px solid #9be7ff;
-    }
-    .files-item-icon {
+.files-item-icon {
       flex-shrink: 0;
       width: 16px;
       text-align: center;
