@@ -233,7 +233,10 @@ export const useWorkspaceStore = defineStore("workspace", () => {
     const rawSplitIndex = load<number | null>("splitIndex", null);
     let rawSplitOn = load<boolean>("splitOn", false);
     if (rawSplitOn && rawSplitIndex === null) rawSplitOn = false;
-    const rawActive0 = load<string | null>("active0", rawTabs.length > 0 ? migrateRefKey(refKey(rawTabs[0] as ResourceRef)) : null);
+    // Don't derive the default from rawTabs[0] with refKey — rawTabs may contain PersistedRef kinds
+    // (legacy:, report:) that refKey doesn't handle, causing migrateRefKey(undefined) to throw.
+    // fixupActive() (called below when _migrationChanged) repairs a null active[0] safely.
+    const rawActive0 = load<string | null>("active0", null);
     const rawActive1 = load<string | null>("active1", null);
     const rawMeta = load<Record<string, TabMeta>>("meta", {});
     const migrated = migrateWorkspaceBundle({

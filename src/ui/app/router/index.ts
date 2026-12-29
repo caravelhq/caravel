@@ -26,6 +26,8 @@ export const router = createRouter({
     { path: "/tasks/:taskId(TSK-[^/]+)/next", component: Stub },
     { path: "/tasks/:taskId(TSK-[^/]+)/report", component: Stub },
     { path: "/tasks/:taskId(TSK-[^/]+)", component: Stub },
+    // S3: catch-all for /tasks/<non-TSK> (legacy page routes, stale deep links) → tasks: picker
+    { path: "/tasks/:catchAll(.*)", component: Stub },
     { path: "/files", component: Stub },
     { path: "/files/:filePath(.*)", component: Stub },
     { path: "/file/:path(.*)", component: Stub },
@@ -51,10 +53,18 @@ function loadRing(): WsRing {
     const raw = JSON.parse(sessionStorage.getItem(WS_RING_KEY) ?? "{}") as Record<number, unknown>;
     // F3.2 / M1: migrate every stored snapshot so Back/Forward after a deploy never
     // restores a snapshot containing legacy: refs (or the latent report: hole).
+    let changed = false;
     const result: WsRing = {};
     for (const [id, snap] of Object.entries(raw)) {
-      result[Number(id)] = migrateWsSnapshot(snap);
+      const migrated = migrateWsSnapshot(snap);
+      result[Number(id)] = migrated;
+      // Detect whether migration rewrote anything by checking legacy: tab presence.
+      const legacyBefore = Array.isArray((snap as WsSnapshot)?.tabs) &&
+        (snap as WsSnapshot).tabs.some((t: ResourceRef) => (t as { kind: string }).kind === "legacy");
+      if (legacyBefore) changed = true;
     }
+    // Persist the migrated ring so popstate after a page reload reads clean refs.
+    if (changed) saveRing(result);
     return result;
   } catch { return {}; }
 }

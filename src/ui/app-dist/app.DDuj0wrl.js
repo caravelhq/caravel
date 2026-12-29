@@ -13461,7 +13461,7 @@ const useWorkspaceStore = /* @__PURE__ */ defineStore("workspace", () => {
     const rawSplitIndex = load$4("splitIndex", null);
     let rawSplitOn = load$4("splitOn", false);
     if (rawSplitOn && rawSplitIndex === null) rawSplitOn = false;
-    const rawActive0 = load$4("active0", rawTabs.length > 0 ? migrateRefKey(refKey(rawTabs[0])) : null);
+    const rawActive0 = load$4("active0", null);
     const rawActive1 = load$4("active1", null);
     const rawMeta = load$4("meta", {});
     const migrated = migrateWorkspaceBundle({
@@ -14052,6 +14052,8 @@ const router = createRouter({
     { path: "/tasks/:taskId(TSK-[^/]+)/next", component: Stub },
     { path: "/tasks/:taskId(TSK-[^/]+)/report", component: Stub },
     { path: "/tasks/:taskId(TSK-[^/]+)", component: Stub },
+    // S3: catch-all for /tasks/<non-TSK> (legacy page routes, stale deep links) → tasks: picker
+    { path: "/tasks/:catchAll(.*)", component: Stub },
     { path: "/files", component: Stub },
     { path: "/files/:filePath(.*)", component: Stub },
     { path: "/file/:path(.*)", component: Stub },
@@ -14067,10 +14069,15 @@ const WS_RING_MAX = 50;
 function loadRing() {
   try {
     const raw = JSON.parse(sessionStorage.getItem(WS_RING_KEY) ?? "{}");
+    let changed = false;
     const result = {};
     for (const [id, snap] of Object.entries(raw)) {
-      result[Number(id)] = migrateWsSnapshot(snap);
+      const migrated = migrateWsSnapshot(snap);
+      result[Number(id)] = migrated;
+      const legacyBefore = Array.isArray(snap == null ? void 0 : snap.tabs) && snap.tabs.some((t) => t.kind === "legacy");
+      if (legacyBefore) changed = true;
     }
+    if (changed) saveRing(result);
     return result;
   } catch {
     return {};
