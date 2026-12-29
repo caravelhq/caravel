@@ -26099,7 +26099,7 @@ const _sfc_main$9 = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const FileRow = /* @__PURE__ */ _export_sfc(_sfc_main$9, [["__scopeId", "data-v-da0642f8"]]);
+const FileRow = /* @__PURE__ */ _export_sfc(_sfc_main$9, [["__scopeId", "data-v-0ff8050c"]]);
 const _hoisted_1$8 = {
   id: "files-panel",
   class: "files-panel"

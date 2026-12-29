@@ -1120,7 +1120,7 @@
 }
 
 /* Right-side group: size + throw button, pushed to the row's right edge */
-.files-item-right[data-v-da0642f8] {
+.files-item-right[data-v-0ff8050c] {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1130,19 +1130,26 @@
 
 /* Cancel the global margin-left:auto on .files-item-size that was designed for
    direct flex children of .files-item; here it lives inside the right wrapper */
-[data-v-da0642f8] .files-item-size {
+[data-v-0ff8050c] .files-item-size {
   margin-left: 0;
 }
 
-/* F5/D5: 44px hit area on the ⇥ throw button (glyph stays 18px).
-   Rows expand to accommodate; step 3 / D5 applies desktop/mobile height fine-tuning. */
-.files-throw-btn[data-v-da0642f8] {
+/* F5/D5: 44px hit area on the ⇥ throw button (glyph stays 18px). */
+.files-throw-btn[data-v-0ff8050c] {
   min-width: 44px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+/* D5: row height trade-off — 36px on mobile for thumb-tappable targets, 28px above.
+   A 44px row would cut visible rows from ~19 to ~12 at 360px. */
+@media (max-width: 600px) {
+.files-item[data-v-0ff8050c] {
+    min-height: 36px;
+}
 }
 
 .pv-root[data-v-f580ba3f] {

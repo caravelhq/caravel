@@ -61,8 +61,7 @@ function onDragStart(ev: DragEvent): void {
   margin-left: 0;
 }
 
-/* F5/D5: 44px hit area on the ⇥ throw button (glyph stays 18px).
-   Rows expand to accommodate; step 3 / D5 applies desktop/mobile height fine-tuning. */
+/* F5/D5: 44px hit area on the ⇥ throw button (glyph stays 18px). */
 .files-throw-btn {
   min-width: 44px;
   min-height: 44px;
@@ -70,5 +69,13 @@ function onDragStart(ev: DragEvent): void {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+/* D5: row height trade-off — 36px on mobile for thumb-tappable targets, 28px above.
+   A 44px row would cut visible rows from ~19 to ~12 at 360px. */
+@media (max-width: 600px) {
+  .files-item {
+    min-height: 36px;
+  }
 }
 </style>
