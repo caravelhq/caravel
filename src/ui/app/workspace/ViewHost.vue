@@ -2,11 +2,10 @@
 import { computed, type Component } from "vue";
 import { getViewComponent } from "./registry";
 import { type ResourceRef, refKey } from "./refs";
-import LegacyPageView from "../views/LegacyPageView.vue";
 
 // ViewHost renders the active tab for one group.
-// KeepAlive is used for all views except legacy views, which grab DOM by id
-// in onMounted and must remount fresh each time.
+// All views are kept alive under KeepAlive :max="8" (DEC-0029).
+// LegacyPageView and its KeepAlive exclusion are deleted in Phase 6 step 2.
 
 const props = defineProps<{
   activeRef: ResourceRef | null;
@@ -17,21 +16,14 @@ const viewComponent = computed((): Component | null => {
   return getViewComponent(props.activeRef.kind);
 });
 
-const isLegacy = computed(() => props.activeRef?.kind === "legacy");
 const cacheKey = computed(() => (props.activeRef ? refKey(props.activeRef) : ""));
 </script>
 
 <template>
   <div class="view-host">
     <template v-if="activeRef && viewComponent">
-      <!-- Legacy views are excluded from KeepAlive (DOM-id mounts assume fresh mount). -->
-      <component
-        v-if="isLegacy"
-        :is="viewComponent"
-        :resource="activeRef"
-      />
-      <!-- All other views are kept alive by refKey to avoid reload on tab switch. -->
-      <KeepAlive v-else :max="8">
+      <!-- All views are kept alive by refKey to avoid reload on tab switch. -->
+      <KeepAlive :max="8">
         <component
           :is="viewComponent"
           :key="cacheKey"
@@ -39,7 +31,7 @@ const cacheKey = computed(() => (props.activeRef ? refKey(props.activeRef) : "")
         />
       </KeepAlive>
     </template>
-    <!-- DEC-0035 / F6: explicit placeholder for an unregistered kind, never a blank pane. -->
+    <!-- DEC-0035: explicit placeholder for an unregistered kind, never a blank pane. -->
     <div v-else-if="activeRef && !viewComponent" class="view-host-unregistered" role="status" aria-live="polite">
       <span class="view-host-unregistered-label">{{ activeRef.kind }} — not available yet</span>
     </div>

@@ -57,13 +57,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, watch } from "vue";
+import { watch } from "vue";
 import { useTasksStore } from "../stores/tasks";
 import { useProjectsStore } from "../stores/projects";
 import { useAttentionStore } from "../stores/attention";
-import { useLiveStore } from "../stores/live";
 import { useNewTaskStore } from "../stores/newTask";
 import { useWorkspaceStore } from "../stores/workspace";
+import { useResource } from "../composables/useResource";
 import { tasksListSpec } from "../workspace/labels";
 import TaskPickerTree from "../components/tasks/TaskPickerTree.vue";
 import ChatPicker from "../components/chat/ChatPicker.vue";
@@ -72,11 +72,32 @@ import type { TaskRow } from "../stores/tasks";
 const tasksStore = useTasksStore();
 const projectsStore = useProjectsStore();
 const attentionStore = useAttentionStore();
-const live = useLiveStore();
 const nt = useNewTaskStore();
 const ws = useWorkspaceStore();
 
-let unwatchLive: (() => void) | null = null;
+// M2 / F4: use useResource with keepAliveAware so binds and unbinds track KeepAlive
+// activate/deactivate rather than mount/unmount. The double-unbind guard in the
+// composable (Phase 6 step 2) makes this safe even when LRU eviction or group
+// unmount calls both onDeactivated and onBeforeUnmount on the same instance.
+const { entry: tasksListEntry } = useResource("tasks:list", tasksListSpec, { keepAliveAware: true });
+const { entry: attentionEntry } = useResource("attention", {
+  topics: ["attention", "tasks"],
+  fetch: () => attentionStore.fetch().then(() => attentionStore.tiers),
+}, { keepAliveAware: true });
+
+// Mirror the live entry into the tasks store cache. Component-scoped watch stays alive
+// while deactivated (harmless — entry stops updating once unbound) and correct on
+// reactivation (rebind → refetch → watch fires).
+watch(
+  () => tasksListEntry.value?.data,
+  (data) => {
+    if (Array.isArray(data)) {
+      tasksStore.cache = data as TaskRow[];
+      tasksStore.loaded = true;
+    }
+  },
+  { immediate: true }
+);
 
 function setView(v: "projects" | "all" | "chats"): void {
   tasksStore.view = v;
@@ -123,46 +144,18 @@ function refresh(): void {
   attentionStore.fetch();
 }
 
-onMounted(() => {
-  // DEC-0030 C2: bind to the shared tasks:list key the strip already holds.
-  // The /api/tasks?limit=120 window stays the same; this binding changes freshness
-  // for the picker (SSE-driven rather than button-only).
-  live.bind("tasks:list", tasksListSpec);
+// Initial load if cache is cold (useResource handles freshness via SSE after bind).
+if (!tasksStore.loaded) {
+  tasksListSpec.fetch().then((data) => {
+    if (Array.isArray(data)) {
+      tasksStore.cache = data as TaskRow[];
+      tasksStore.loaded = true;
+    }
+  }).catch(() => {});
+}
+if (tasksStore.view === "projects") projectsStore.loadList();
 
-  // Mirror the live entry into the tasks store cache.
-  unwatchLive = watch(
-    () => (live.entry("tasks:list") as { data?: unknown } | undefined)?.data,
-    (data) => {
-      if (Array.isArray(data)) {
-        tasksStore.cache = data as TaskRow[];
-        tasksStore.loaded = true;
-      }
-    },
-    { immediate: true }
-  );
-
-  // Keep attention tiers live.
-  live.bind("attention", {
-    topics: ["attention", "tasks"],
-    fetch: () => attentionStore.fetch().then(() => attentionStore.tiers),
-  });
-
-  // Initial load if cache is cold.
-  if (!tasksStore.loaded) {
-    tasksListSpec.fetch().then((data) => {
-      if (Array.isArray(data)) {
-        tasksStore.cache = data as TaskRow[];
-        tasksStore.loaded = true;
-      }
-    }).catch(() => {});
-  }
-
-  if (tasksStore.view === "projects") projectsStore.loadList();
-});
-
-onBeforeUnmount(() => {
-  live.unbind("tasks:list");
-  live.unbind("attention");
-  unwatchLive?.();
-});
+// attentionEntry is referenced only to keep the useResource binding active.
+// The fetch side-effect updates attentionStore.tiers; nothing in this component reads the entry.
+void attentionEntry;
 </script>

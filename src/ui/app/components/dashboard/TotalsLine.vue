@@ -17,7 +17,7 @@ const workspace = useWorkspaceStore();
 
 <template>
   <div class="db-totals" v-if="totals">
-    <button class="db-totals-btn" type="button" @click="workspace.open({kind:'legacy', page:'tasks'})">
+    <button class="db-totals-btn" type="button" @click="workspace.open({kind:'tasks'})">
       <span>{{ totals.open ?? 0 }} open</span>
       <span class="db-totals-sep">·</span>
       <span>{{ totals.waiting ?? 0 }} waiting</span>

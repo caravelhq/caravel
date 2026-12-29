@@ -54,14 +54,126 @@ function migrateFromReading(): {
   }
 }
 
-// Migrate any persisted report: refs to file: (when path present) or envelope: (taskId only).
-// report: was retired as a tab kind in Phase 3.2 step 5; this runs once at store init.
-function migrateReportRefs(refs: ResourceRef[]): ResourceRef[] {
-  return refs.map((r): ResourceRef => {
-    if (r.kind !== "report") return r;
-    if (r.path) return { kind: "file", path: r.path };
-    return { kind: "envelope", taskId: r.taskId };
-  });
+// PersistedRef: the honest input type at the migration boundary.
+// Once legacy: leaves ResourceRef, `r.kind === "legacy"` on a ResourceRef is a TS2367 error.
+// report: also no longer registered; both kinds live here as "what may be in storage".
+type PersistedRef =
+  | ResourceRef
+  | { kind: "legacy"; page?: string }
+  | { kind: "report"; taskId: string; path?: string };
+
+// Map a single persisted ref to its current ResourceRef.
+function rewriteRef(r: PersistedRef): ResourceRef {
+  if (r.kind === "report") {
+    const rr = r as { kind: "report"; taskId: string; path?: string };
+    if (rr.path) return { kind: "file", path: rr.path };
+    return { kind: "envelope", taskId: rr.taskId };
+  }
+  if (r.kind === "legacy") {
+    const lr = r as { kind: "legacy"; page?: string };
+    if (lr.page === "files") return { kind: "files" };
+    return { kind: "tasks" };
+  }
+  return r as ResourceRef;
+}
+
+// Map a persisted refKey through the migration (for meta keys and active[]).
+function migrateRefKey(key: string): string {
+  if (key === "legacy:tasks" || key === "legacy:chat") return "tasks";
+  if (key === "legacy:files") return "files";
+  if (key.startsWith("report:")) return `envelope:${key.slice("report:".length)}`;
+  return key;
+}
+
+// Migrate a workspace state bundle (tabs, meta, active, splitIndex, splitOn) in one pass.
+// Applied at store init and to every snapshot in loadRing().
+// M1: migrates as a bundle so cross-ref dedup, meta-key collision merge, and splitIndex
+// repair all happen atomically — the independent-array approach misses the collision case
+// (legacy:chat and legacy:tasks both map to "tasks", requiring dedup + meta merge).
+function migrateWorkspaceBundle(state: {
+  tabs: PersistedRef[];
+  meta: Record<string, TabMeta>;
+  active: [string | null, string | null];
+  splitIndex: number | null;
+  splitOn: boolean;
+}): {
+  tabs: ResourceRef[];
+  meta: Record<string, TabMeta>;
+  active: [string | null, string | null];
+  splitIndex: number | null;
+  splitOn: boolean;
+  changed: boolean;
+} {
+  let changed = false;
+
+  // 1. Rewrite and dedupe tabs by post-migration refKey (keep first occurrence).
+  let newSplitIndex = state.splitIndex;
+  const seen = new Set<string>();
+  const deduped: ResourceRef[] = [];
+  for (let i = 0; i < state.tabs.length; i++) {
+    const r = state.tabs[i];
+    const rewrote = rewriteRef(r);
+    if (rewrote.kind !== (r as ResourceRef).kind) changed = true;
+    const key = refKey(rewrote);
+    if (seen.has(key)) {
+      // Drop duplicate; adjust splitIndex (same arithmetic as close()).
+      if (newSplitIndex !== null && i < newSplitIndex) newSplitIndex--;
+      changed = true;
+      continue;
+    }
+    seen.add(key);
+    deduped.push(rewrote);
+  }
+
+  // Collapse split if a group became empty.
+  let newSplitOn = state.splitOn;
+  if (newSplitOn && newSplitIndex !== null) {
+    const g0Len = newSplitIndex;
+    const g1Len = deduped.length - newSplitIndex;
+    if (g0Len === 0 || g1Len === 0) {
+      newSplitOn = false;
+      newSplitIndex = null;
+      changed = true;
+    }
+  }
+
+  // 2. Rewrite meta keys; merge on collision (pinned = OR, touched = max, preview dropped).
+  const newMeta: Record<string, TabMeta> = {};
+  for (const [oldKey, oldMeta] of Object.entries(state.meta)) {
+    const newKey = migrateRefKey(oldKey);
+    if (newKey !== oldKey) changed = true;
+    if (newMeta[newKey]) {
+      const ex = newMeta[newKey]!;
+      const merged: TabMeta = { touched: Math.max(ex.touched, oldMeta.touched) };
+      if (ex.pinned || oldMeta.pinned) merged.pinned = true;
+      newMeta[newKey] = merged;
+    } else {
+      const m: TabMeta = { touched: oldMeta.touched };
+      if (oldMeta.pinned) m.pinned = true;
+      newMeta[newKey] = m;
+    }
+  }
+
+  // 3. Map active[] through the key rewrite.
+  const newActive: [string | null, string | null] = [
+    state.active[0] != null ? migrateRefKey(state.active[0]) : null,
+    state.active[1] != null ? migrateRefKey(state.active[1]) : null,
+  ];
+  if (newActive[0] !== state.active[0] || newActive[1] !== state.active[1]) changed = true;
+
+  return {
+    tabs: deduped,
+    meta: newMeta,
+    active: newActive,
+    splitIndex: newSplitIndex,
+    splitOn: newSplitOn,
+    changed,
+  };
+}
+
+// Migrate a plain list of persisted refs (for recents — no cross-ref structure).
+function migrateRefList(refs: PersistedRef[]): ResourceRef[] {
+  return refs.map(rewriteRef);
 }
 
 // Workspace snapshot — the full tab state at a history entry.
@@ -87,6 +199,8 @@ export const useWorkspaceStore = defineStore("workspace", () => {
   let initialSplitOn: boolean;
   let initialActive0: string | null;
   let initialActive1: string | null;
+  let initialMeta: Record<string, TabMeta> = {};
+  let _migrationChanged = false;
 
   if (!hasWorkspaceData) {
     const migrated = migrateFromReading();
@@ -113,15 +227,29 @@ export const useWorkspaceStore = defineStore("workspace", () => {
       initialActive1 = null;
     }
   } else {
-    initialTabs = migrateReportRefs(load<ResourceRef[]>("tabs", [DASHBOARD_REF]));
-    initialSplitIndex = load<number | null>("splitIndex", null);
-    initialSplitOn = load<boolean>("splitOn", false);
-    // Invariant: splitOn requires a valid splitIndex. Clean up inconsistent state.
-    if (initialSplitOn && initialSplitIndex === null) {
-      initialSplitOn = false;
-    }
-    initialActive0 = load<string | null>("active0", initialTabs.length > 0 ? refKey(initialTabs[0]) : null);
-    initialActive1 = load<string | null>("active1", null);
+    // M1: migrate as a bundle so dedup, meta-key collision merge, and splitIndex repair
+    // are atomic. Invariant: splitOn requires a valid splitIndex (clean up if inconsistent).
+    const rawTabs = load<PersistedRef[]>("tabs", [DASHBOARD_REF]);
+    const rawSplitIndex = load<number | null>("splitIndex", null);
+    let rawSplitOn = load<boolean>("splitOn", false);
+    if (rawSplitOn && rawSplitIndex === null) rawSplitOn = false;
+    const rawActive0 = load<string | null>("active0", rawTabs.length > 0 ? migrateRefKey(refKey(rawTabs[0] as ResourceRef)) : null);
+    const rawActive1 = load<string | null>("active1", null);
+    const rawMeta = load<Record<string, TabMeta>>("meta", {});
+    const migrated = migrateWorkspaceBundle({
+      tabs: rawTabs,
+      meta: rawMeta,
+      active: [rawActive0, rawActive1],
+      splitIndex: rawSplitIndex,
+      splitOn: rawSplitOn,
+    });
+    initialTabs = migrated.tabs;
+    initialSplitIndex = migrated.splitIndex;
+    initialSplitOn = migrated.splitOn;
+    initialActive0 = migrated.active[0];
+    initialActive1 = migrated.active[1];
+    initialMeta = migrated.meta;
+    _migrationChanged = migrated.changed;
   }
 
   // Load focused — default 0, clamped to a non-empty group on load (M2).
@@ -164,11 +292,33 @@ export const useWorkspaceStore = defineStore("workspace", () => {
   );
 
   // Tab metadata (preview, pinned, touched). Migration: absent entry → all flags false, touched 0.
-  const meta = ref<Record<string, TabMeta>>(load<Record<string, TabMeta>>("meta", {}));
+  // When hasWorkspaceData, use the already-migrated meta from the bundle migration above.
+  const meta = ref<Record<string, TabMeta>>(
+    hasWorkspaceData ? initialMeta : load<Record<string, TabMeta>>("meta", {})
+  );
 
   // Recents ring: last RECENTS_MAX closed/evicted refs, newest first.
   // Step 4 adds rendering and ensures persistence; the array is exposed here so step 4 only renders.
-  const recents = ref<ResourceRef[]>(migrateReportRefs(load<ResourceRef[]>("recents", [])));
+  // C2: dedupe recents by refKey after migration (legacy:chat and a stale tasks entry can collide).
+  const _rawRecents = migrateRefList(load<PersistedRef[]>("recents", []));
+  const _seenRecents = new Set<string>();
+  const recents = ref<ResourceRef[]>(
+    _rawRecents.filter((r) => {
+      const k = refKey(r);
+      if (_seenRecents.has(k)) return false;
+      _seenRecents.add(k);
+      return true;
+    })
+  );
+
+  // M1 / F3.3: run fixupActive at store init so dangling active keys (from an unmigrated
+  // snapshot that was deduped or whose tab was renamed) don't survive until the first mutation.
+  // C1: persist immediately if anything changed, so a crash before the first tab interaction
+  // doesn't re-boot from unmigrated storage.
+  if (_migrationChanged) {
+    fixupActive();
+    persist();
+  }
 
   // LRU touch counter — initialised above any persisted touched so new activations always win.
   let touchSeq = Object.values(meta.value).reduce(
@@ -215,7 +365,7 @@ export const useWorkspaceStore = defineStore("workspace", () => {
     // Don't record picker/nav panels — they're always reachable from the Open
     // menu directly and would pollute the ring with ephemeral navigation rather
     // than recently-visited content. Dashboard is similarly excluded.
-    if (ref.kind === "legacy" || ref.kind === "dashboard") return;
+    if (ref.kind === "tasks" || ref.kind === "files" || ref.kind === "dashboard") return;
     const key = refKey(ref);
     const existing = recents.value.findIndex((r) => refKey(r) === key);
     if (existing !== -1) recents.value.splice(existing, 1);
@@ -706,3 +856,32 @@ export const useWorkspaceStore = defineStore("workspace", () => {
     consumeIntent,
   };
 });
+
+// Exported migration helper for the router's snapshot ring (loadRing).
+// Applies the same workspace-state migration to a raw stored snapshot so that
+// Back/Forward after a deploy never restores a snapshot containing legacy: refs.
+export function migrateWsSnapshot(raw: unknown): WsSnapshot {
+  const r = raw as {
+    tabs?: PersistedRef[];
+    meta?: Record<string, TabMeta>;
+    active?: [string | null, string | null];
+    splitIndex?: number | null;
+    splitOn?: boolean;
+    focused?: 0 | 1;
+  };
+  const migrated = migrateWorkspaceBundle({
+    tabs: r.tabs ?? [],
+    meta: r.meta ?? {},
+    active: r.active ?? [null, null],
+    splitIndex: r.splitIndex ?? null,
+    splitOn: r.splitOn ?? false,
+  });
+  return {
+    tabs: migrated.tabs,
+    meta: migrated.meta,
+    active: migrated.active,
+    splitIndex: migrated.splitIndex,
+    splitOn: migrated.splitOn,
+    focused: r.focused ?? 0,
+  };
+}

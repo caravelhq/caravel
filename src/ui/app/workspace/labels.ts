@@ -77,9 +77,9 @@ export function refGlyph(ref: ResourceRef): string {
     case "report": return "r";
     case "envelope": return "t";
     case "project": return "p";
-    // WAL-138: no glyph for legacy panels. "l" rendered as a 3px sliver that read
-    // as a stray pipe beside the label; these panels are named, not kind-coded.
-    case "legacy": return "";
+    // WAL-138: no glyph for picker panels (formerly legacy:). "l" rendered as a 3px sliver.
+    case "tasks": return "";
+    case "files": return "";
     case "chat": return "c";
   }
 }
@@ -95,12 +95,12 @@ export function refLabel(
   switch (ref.kind) {
     case "dashboard": return "Dashboard";
     case "file": return ref.path.split("/").pop() || ref.path;
-    // The picker that houses Tasks/Chats/Projects/Files sub-tabs is called "Open"
-    // — that is what the tab, the page title, and recents all say. The menu button
-    // that launches it (OpenMenu.vue) contains a "Tasks" item that names the
-    // sub-tab the user lands on, not the picker itself. Keep the two distinct:
-    // menu item → sub-tab name; tab/page/recents → "Open".
-    case "legacy": return ref.page === "tasks" ? "Open" : ref.page.charAt(0).toUpperCase() + ref.page.slice(1);
+    // The picker that houses Tasks/Chats/Projects sub-tabs is called "Open"
+    // — that is what the tab, the page title, and recents all say. The Files
+    // picker is called "Files". Keep menu-item names (sub-tabs) distinct from
+    // the tab/page/recents label for the picker itself.
+    case "tasks": return "Open";
+    case "files": return "Files";
     case "project": {
       const card = projectsList?.find((p) => p.slug === ref.slug);
       return card?.title || ref.slug;
@@ -128,7 +128,8 @@ export function refTitle(
   switch (ref.kind) {
     case "dashboard": return "Dashboard";
     case "file": return ref.path + (ref.branch ? `@${ref.branch}` : "");
-    case "legacy": return ref.page;
+    case "tasks": return "Open";
+    case "files": return "Files";
     case "project": {
       const card = projectsList?.find((p) => p.slug === ref.slug);
       return card?.title ? `${ref.slug} — ${card.title}` : ref.slug;

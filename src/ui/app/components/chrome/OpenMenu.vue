@@ -70,9 +70,9 @@ function openDashboard(): void { ws.open({ kind: "dashboard" }); close(); }
 // Pickers open pinned (DEC-0022).
 function openPicker(r: ResourceRef): void { ws.open(r); ws.pin(ws.refKey(r)); close(); }
 
-function openTasks(): void { tasksStore.view = "all"; openPicker({ kind: "legacy", page: "tasks" }); }
-function openProjects(): void { tasksStore.view = "projects"; void projs.loadList(); openPicker({ kind: "legacy", page: "tasks" }); }
-function openChats(): void { tasksStore.view = "chats"; openPicker({ kind: "legacy", page: "tasks" }); }
+function openTasks(): void { tasksStore.view = "all"; openPicker({ kind: "tasks" }); }
+function openProjects(): void { tasksStore.view = "projects"; void projs.loadList(); openPicker({ kind: "tasks" }); }
+function openChats(): void { tasksStore.view = "chats"; openPicker({ kind: "tasks" }); }
 
 function openSearch(): void { kn.open(); close(); }
 function openNewTask(): void { nt.open(); close(); }
@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
         <button id="tab-dashboard" class="open-menu-item" type="button" role="menuitem" @click="openDashboard">Dashboard</button>
         <button id="tab-tasks"     class="open-menu-item" type="button" role="menuitem" @click="openTasks">Tasks</button>
         <button id="tab-chat"      class="open-menu-item" type="button" role="menuitem" @click="openChats">Chat</button>
-        <button id="tab-files"     class="open-menu-item" type="button" role="menuitem" @click="openPicker({ kind: 'legacy', page: 'files' })">Files</button>
+        <button id="tab-files"     class="open-menu-item" type="button" role="menuitem" @click="openPicker({ kind: 'files' })">Files</button>
         <button id="tab-projects"  class="open-menu-item" type="button" role="menuitem" @click="openProjects">Projects</button>
 
         <!-- Section: Recents (only when non-empty) -->

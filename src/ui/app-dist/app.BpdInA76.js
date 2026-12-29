@@ -13300,8 +13300,10 @@ function refKey(ref2) {
       return `project:${ref2.slug}`;
     case "chat":
       return `chat:${ref2.chatId}`;
-    case "legacy":
-      return `legacy:${ref2.page}`;
+    case "tasks":
+      return "tasks";
+    case "files":
+      return "files";
   }
 }
 function load$4(key, fallback) {
@@ -13340,12 +13342,84 @@ function migrateFromReading() {
     return { tabs: [], active1: null, splitOn: false };
   }
 }
-function migrateReportRefs(refs) {
-  return refs.map((r) => {
-    if (r.kind !== "report") return r;
-    if (r.path) return { kind: "file", path: r.path };
-    return { kind: "envelope", taskId: r.taskId };
-  });
+function rewriteRef(r) {
+  if (r.kind === "report") {
+    const rr = r;
+    if (rr.path) return { kind: "file", path: rr.path };
+    return { kind: "envelope", taskId: rr.taskId };
+  }
+  if (r.kind === "legacy") {
+    const lr = r;
+    if (lr.page === "files") return { kind: "files" };
+    return { kind: "tasks" };
+  }
+  return r;
+}
+function migrateRefKey(key) {
+  if (key === "legacy:tasks" || key === "legacy:chat") return "tasks";
+  if (key === "legacy:files") return "files";
+  if (key.startsWith("report:")) return `envelope:${key.slice("report:".length)}`;
+  return key;
+}
+function migrateWorkspaceBundle(state) {
+  let changed = false;
+  let newSplitIndex = state.splitIndex;
+  const seen = /* @__PURE__ */ new Set();
+  const deduped = [];
+  for (let i = 0; i < state.tabs.length; i++) {
+    const r = state.tabs[i];
+    const rewrote = rewriteRef(r);
+    if (rewrote.kind !== r.kind) changed = true;
+    const key = refKey(rewrote);
+    if (seen.has(key)) {
+      if (newSplitIndex !== null && i < newSplitIndex) newSplitIndex--;
+      changed = true;
+      continue;
+    }
+    seen.add(key);
+    deduped.push(rewrote);
+  }
+  let newSplitOn = state.splitOn;
+  if (newSplitOn && newSplitIndex !== null) {
+    const g0Len = newSplitIndex;
+    const g1Len = deduped.length - newSplitIndex;
+    if (g0Len === 0 || g1Len === 0) {
+      newSplitOn = false;
+      newSplitIndex = null;
+      changed = true;
+    }
+  }
+  const newMeta = {};
+  for (const [oldKey, oldMeta] of Object.entries(state.meta)) {
+    const newKey = migrateRefKey(oldKey);
+    if (newKey !== oldKey) changed = true;
+    if (newMeta[newKey]) {
+      const ex = newMeta[newKey];
+      const merged = { touched: Math.max(ex.touched, oldMeta.touched) };
+      if (ex.pinned || oldMeta.pinned) merged.pinned = true;
+      newMeta[newKey] = merged;
+    } else {
+      const m2 = { touched: oldMeta.touched };
+      if (oldMeta.pinned) m2.pinned = true;
+      newMeta[newKey] = m2;
+    }
+  }
+  const newActive = [
+    state.active[0] != null ? migrateRefKey(state.active[0]) : null,
+    state.active[1] != null ? migrateRefKey(state.active[1]) : null
+  ];
+  if (newActive[0] !== state.active[0] || newActive[1] !== state.active[1]) changed = true;
+  return {
+    tabs: deduped,
+    meta: newMeta,
+    active: newActive,
+    splitIndex: newSplitIndex,
+    splitOn: newSplitOn,
+    changed
+  };
+}
+function migrateRefList(refs) {
+  return refs.map(rewriteRef);
 }
 const DASHBOARD_REF = { kind: "dashboard" };
 const TAB_CAP = 12;
@@ -13357,6 +13431,8 @@ const useWorkspaceStore = /* @__PURE__ */ defineStore("workspace", () => {
   let initialSplitOn;
   let initialActive0;
   let initialActive1;
+  let initialMeta = {};
+  let _migrationChanged = false;
   if (!hasWorkspaceData) {
     const migrated = migrateFromReading();
     if (migrated.tabs.length > 0) {
@@ -13381,14 +13457,27 @@ const useWorkspaceStore = /* @__PURE__ */ defineStore("workspace", () => {
       initialActive1 = null;
     }
   } else {
-    initialTabs = migrateReportRefs(load$4("tabs", [DASHBOARD_REF]));
-    initialSplitIndex = load$4("splitIndex", null);
-    initialSplitOn = load$4("splitOn", false);
-    if (initialSplitOn && initialSplitIndex === null) {
-      initialSplitOn = false;
-    }
-    initialActive0 = load$4("active0", initialTabs.length > 0 ? refKey(initialTabs[0]) : null);
-    initialActive1 = load$4("active1", null);
+    const rawTabs = load$4("tabs", [DASHBOARD_REF]);
+    const rawSplitIndex = load$4("splitIndex", null);
+    let rawSplitOn = load$4("splitOn", false);
+    if (rawSplitOn && rawSplitIndex === null) rawSplitOn = false;
+    const rawActive0 = load$4("active0", rawTabs.length > 0 ? migrateRefKey(refKey(rawTabs[0])) : null);
+    const rawActive1 = load$4("active1", null);
+    const rawMeta = load$4("meta", {});
+    const migrated = migrateWorkspaceBundle({
+      tabs: rawTabs,
+      meta: rawMeta,
+      active: [rawActive0, rawActive1],
+      splitIndex: rawSplitIndex,
+      splitOn: rawSplitOn
+    });
+    initialTabs = migrated.tabs;
+    initialSplitIndex = migrated.splitIndex;
+    initialSplitOn = migrated.splitOn;
+    initialActive0 = migrated.active[0];
+    initialActive1 = migrated.active[1];
+    initialMeta = migrated.meta;
+    _migrationChanged = migrated.changed;
   }
   let initialFocused = load$4("focused", 0);
   if (initialFocused === 1) {
@@ -13417,8 +13506,23 @@ const useWorkspaceStore = /* @__PURE__ */ defineStore("workspace", () => {
   const splitRatio = /* @__PURE__ */ ref(
     Math.min(0.75, Math.max(0.25, load$4("splitRatio", 0.5)))
   );
-  const meta = /* @__PURE__ */ ref(load$4("meta", {}));
-  const recents = /* @__PURE__ */ ref(migrateReportRefs(load$4("recents", [])));
+  const meta = /* @__PURE__ */ ref(
+    hasWorkspaceData ? initialMeta : load$4("meta", {})
+  );
+  const _rawRecents = migrateRefList(load$4("recents", []));
+  const _seenRecents = /* @__PURE__ */ new Set();
+  const recents = /* @__PURE__ */ ref(
+    _rawRecents.filter((r) => {
+      const k = refKey(r);
+      if (_seenRecents.has(k)) return false;
+      _seenRecents.add(k);
+      return true;
+    })
+  );
+  if (_migrationChanged) {
+    fixupActive();
+    persist();
+  }
   let touchSeq = Object.values(meta.value).reduce(
     (max, m2) => Math.max(max, m2.touched ?? 0),
     0
@@ -13454,7 +13558,7 @@ const useWorkspaceStore = /* @__PURE__ */ defineStore("workspace", () => {
     meta.value[key] = { ...existing, touched: ++touchSeq };
   }
   function pushRecent(ref2) {
-    if (ref2.kind === "legacy" || ref2.kind === "dashboard") return;
+    if (ref2.kind === "tasks" || ref2.kind === "files" || ref2.kind === "dashboard") return;
     const key = refKey(ref2);
     const existing = recents.value.findIndex((r) => refKey(r) === key);
     if (existing !== -1) recents.value.splice(existing, 1);
@@ -13873,6 +13977,65 @@ const useWorkspaceStore = /* @__PURE__ */ defineStore("workspace", () => {
     consumeIntent
   };
 });
+function migrateWsSnapshot(raw) {
+  const r = raw;
+  const migrated = migrateWorkspaceBundle({
+    tabs: r.tabs ?? [],
+    meta: r.meta ?? {},
+    active: r.active ?? [null, null],
+    splitIndex: r.splitIndex ?? null,
+    splitOn: r.splitOn ?? false
+  });
+  return {
+    tabs: migrated.tabs,
+    meta: migrated.meta,
+    active: migrated.active,
+    splitIndex: migrated.splitIndex,
+    splitOn: migrated.splitOn,
+    focused: r.focused ?? 0
+  };
+}
+function load$3(key, fallback) {
+  try {
+    const v2 = localStorage.getItem("tasks." + key);
+    if (v2 === null) return fallback;
+    return JSON.parse(v2);
+  } catch {
+    return fallback;
+  }
+}
+function save$1(key, value) {
+  try {
+    localStorage.setItem("tasks." + key, JSON.stringify(value));
+  } catch {
+  }
+}
+const useTasksStore = /* @__PURE__ */ defineStore("tasks", () => {
+  const view = /* @__PURE__ */ ref(load$3("view", "projects"));
+  const filter = /* @__PURE__ */ ref(load$3("filter", "all"));
+  const cache = /* @__PURE__ */ ref([]);
+  const expanded = /* @__PURE__ */ ref({});
+  const collapsed = /* @__PURE__ */ ref({});
+  const bulkSelected = /* @__PURE__ */ ref({});
+  const multiSelectActive = /* @__PURE__ */ ref(false);
+  const loaded = /* @__PURE__ */ ref(false);
+  const subViewMemory = /* @__PURE__ */ reactive(/* @__PURE__ */ new Map());
+  const nextDraft = /* @__PURE__ */ reactive(/* @__PURE__ */ new Map());
+  watch(view, (v2) => save$1("view", v2));
+  watch(filter, (v2) => save$1("filter", v2));
+  return {
+    view,
+    filter,
+    cache,
+    expanded,
+    collapsed,
+    bulkSelected,
+    multiSelectActive,
+    loaded,
+    subViewMemory,
+    nextDraft
+  };
+});
 let _navigating = false;
 const Stub = /* @__PURE__ */ defineComponent({ render: () => null });
 const router = createRouter({
@@ -13903,7 +14066,12 @@ const WS_RING_KEY = "ws.ring";
 const WS_RING_MAX = 50;
 function loadRing() {
   try {
-    return JSON.parse(sessionStorage.getItem(WS_RING_KEY) ?? "{}");
+    const raw = JSON.parse(sessionStorage.getItem(WS_RING_KEY) ?? "{}");
+    const result = {};
+    for (const [id, snap] of Object.entries(raw)) {
+      result[Number(id)] = migrateWsSnapshot(snap);
+    }
+    return result;
   } catch {
     return {};
   }
@@ -13941,7 +14109,7 @@ function taskSubView(path) {
 function routeToRef(route) {
   const p2 = route.path;
   if (p2 === "/dashboard" || p2 === "/") return { kind: "dashboard" };
-  if (p2 === "/tasks" || p2 === "/tasks/") return { kind: "legacy", page: "tasks" };
+  if (p2 === "/tasks" || p2 === "/tasks/") return { kind: "tasks" };
   if (/^\/tasks\/TSK-[^/]+\/(next|report)$/.test(p2)) {
     const parts = p2.split("/");
     return { kind: "envelope", taskId: parts[2] };
@@ -13950,13 +14118,13 @@ function routeToRef(route) {
     const taskId = p2.slice("/tasks/".length);
     return { kind: "envelope", taskId };
   }
-  if (p2.startsWith("/tasks/")) return { kind: "legacy", page: "tasks" };
-  if (p2 === "/chat") return { kind: "legacy", page: "chat" };
+  if (p2.startsWith("/tasks/")) return { kind: "tasks" };
+  if (p2 === "/chat") return { kind: "tasks" };
   if (p2.startsWith("/chat/")) {
     const chatId = decodeURIComponent(p2.slice("/chat/".length));
     return { kind: "chat", chatId };
   }
-  if (p2 === "/files") return { kind: "legacy", page: "files" };
+  if (p2 === "/files") return { kind: "files" };
   if (p2.startsWith("/files/")) {
     const filePath = decodeURIComponent(p2.slice("/files/".length));
     return { kind: "file", path: filePath };
@@ -14022,6 +14190,9 @@ router.afterEach((to) => {
         ws.active[g2] = sideKey;
       }
     }
+    if (to.path === "/chat") {
+      useTasksStore().view = "chats";
+    }
   } finally {
     _navigating = false;
   }
@@ -14031,12 +14202,7 @@ function syncWorkspaceUrl(push) {
   const ws = useWorkspaceStore();
   const focusedRef = ws.focusedActiveRef;
   if (!focusedRef) return;
-  let path;
-  if (focusedRef.kind === "legacy" && focusedRef.page === "tasks") {
-    path = "/tasks";
-  } else {
-    path = refToPath(focusedRef);
-  }
+  const path = refToPath(focusedRef);
   const otherGroup = ws.focused === 0 ? 1 : 0;
   const otherKey = ws.active[otherGroup];
   const query = ws.splitOn && otherKey ? { side: otherKey } : {};
@@ -14071,8 +14237,10 @@ function refToPath(ref2) {
       return `/project/${encodeURIComponent(ref2.slug)}`;
     case "chat":
       return `/chat/${encodeURIComponent(ref2.chatId)}`;
-    case "legacy":
-      return `/${ref2.page}`;
+    case "tasks":
+      return "/tasks";
+    case "files":
+      return "/files";
     default:
       return "/dashboard";
   }
@@ -14293,7 +14461,7 @@ const _hoisted_5$u = {
   key: 0,
   class: "base-modal-footer base-modal-footer--done"
 };
-const _sfc_main$Q = /* @__PURE__ */ defineComponent({
+const _sfc_main$P = /* @__PURE__ */ defineComponent({
   __name: "BaseModal",
   props: {
     open: { type: Boolean },
@@ -14424,7 +14592,7 @@ const _hoisted_4$x = {
   key: 0,
   class: "settings-meta"
 };
-const _sfc_main$P = /* @__PURE__ */ defineComponent({
+const _sfc_main$O = /* @__PURE__ */ defineComponent({
   __name: "SettingRow",
   props: {
     label: {},
@@ -14451,7 +14619,7 @@ const _hoisted_4$w = {
   class: "build-id-mono"
 };
 const _hoisted_5$t = ["innerHTML"];
-const _sfc_main$O = /* @__PURE__ */ defineComponent({
+const _sfc_main$N = /* @__PURE__ */ defineComponent({
   __name: "SettingsModal",
   setup(__props) {
     const ui = useUiStore();
@@ -14599,7 +14767,7 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
     }
     return (_ctx, _cache) => {
       return openBlock(), createElementBlock(Fragment, null, [
-        createVNode(_sfc_main$Q, {
+        createVNode(_sfc_main$P, {
           id: "settings-modal",
           open: unref(ui).settingsOpen,
           onClose: _cache[2] || (_cache[2] = ($event) => unref(ui).settingsOpen = false),
@@ -14608,7 +14776,7 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
         }, {
           default: withCtx(() => [
             createBaseVNode("div", _hoisted_1$K, [
-              createVNode(_sfc_main$P, {
+              createVNode(_sfc_main$O, {
                 label: "💓 Heartbeat",
                 meta: hbInfo.value
               }, {
@@ -14631,7 +14799,7 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }, 8, ["meta"]),
-              createVNode(_sfc_main$P, {
+              createVNode(_sfc_main$O, {
                 label: "🕒 Clock",
                 meta: clockInfo.value
               }, {
@@ -14645,7 +14813,7 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }, 8, ["meta"]),
-              createVNode(_sfc_main$P, {
+              createVNode(_sfc_main$O, {
                 label: "🔗 GitHub Banner",
                 meta: "Star on GitHub header bar"
               }, {
@@ -14659,7 +14827,7 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }),
-              createVNode(_sfc_main$P, {
+              createVNode(_sfc_main$O, {
                 label: "🐞 Debug",
                 meta: "Show chat thread/session ids"
               }, {
@@ -14673,7 +14841,7 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }),
-              createVNode(_sfc_main$P, {
+              createVNode(_sfc_main$O, {
                 label: "🎙️ Voice — STT",
                 meta: sttMeta.value
               }, {
@@ -14687,7 +14855,7 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }, 8, ["meta"]),
-              createVNode(_sfc_main$P, {
+              createVNode(_sfc_main$O, {
                 label: "🎙️ Mic (STT)",
                 meta: "Dictate and voice chat"
               }, {
@@ -14701,7 +14869,7 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }),
-              createVNode(_sfc_main$P, {
+              createVNode(_sfc_main$O, {
                 label: "🔊 Speaker (TTS)",
                 meta: "Read aloud and voice replies"
               }, {
@@ -14722,7 +14890,7 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }),
-              createVNode(_sfc_main$P, {
+              createVNode(_sfc_main$O, {
                 label: "🔖 Build",
                 meta: "Stamp for bug reports"
               }, {
@@ -14731,7 +14899,7 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
                 ]),
                 _: 1
               }),
-              createVNode(_sfc_main$P, {
+              createVNode(_sfc_main$O, {
                 label: "🧾 Advanced",
                 meta: "Technical runtime and JSON files"
               }, {
@@ -14750,7 +14918,7 @@ const _sfc_main$O = /* @__PURE__ */ defineComponent({
           _: 1
         }, 8, ["open"]),
         (openBlock(), createBlock(Teleport, { to: "body" }, [
-          createVNode(_sfc_main$Q, {
+          createVNode(_sfc_main$P, {
             id: "info-modal",
             open: unref(ui).infoOpen,
             onClose: _cache[3] || (_cache[3] = ($event) => unref(ui).infoOpen = false),
@@ -14789,7 +14957,7 @@ const _hoisted_6$p = {
 const _hoisted_7$k = { class: "hb-buttons" };
 const _hoisted_8$j = ["disabled"];
 const _hoisted_9$i = ["disabled"];
-const _sfc_main$N = /* @__PURE__ */ defineComponent({
+const _sfc_main$M = /* @__PURE__ */ defineComponent({
   __name: "HeartbeatBar",
   setup(__props) {
     const ui = useUiStore();
@@ -14853,7 +15021,7 @@ const _sfc_main$N = /* @__PURE__ */ defineComponent({
       }
     }
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$Q, {
+      return openBlock(), createBlock(_sfc_main$P, {
         id: "hb-modal",
         open: unref(ui).hbModalOpen,
         onClose: close,
@@ -14940,7 +15108,7 @@ const _hoisted_9$h = ["data-idx", "onClick"];
 const _hoisted_10$e = { class: "audio-player-controls" };
 const _hoisted_11$d = ["disabled"];
 const _hoisted_12$c = ["disabled"];
-const _sfc_main$M = /* @__PURE__ */ defineComponent({
+const _sfc_main$L = /* @__PURE__ */ defineComponent({
   __name: "AudioModal",
   setup(__props) {
     const ui = useUiStore();
@@ -14953,7 +15121,7 @@ const _sfc_main$M = /* @__PURE__ */ defineComponent({
     const skipFwdDisabled = computed(() => current.value >= total.value - 1);
     const hasPlayer = computed(() => !ui.raShowResume && total.value > 0);
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$Q, {
+      return openBlock(), createBlock(_sfc_main$P, {
         open: unref(ui).audioModalOpen,
         onClose: _cache[5] || (_cache[5] = ($event) => unref(ui).raStop()),
         size: "sm",
@@ -15218,7 +15386,7 @@ function useDictation() {
   });
 }
 const _hoisted_1$H = ["disabled"];
-const _sfc_main$L = /* @__PURE__ */ defineComponent({
+const _sfc_main$K = /* @__PURE__ */ defineComponent({
   __name: "GlobalMic",
   setup(__props) {
     const ui = useUiStore();
@@ -15472,7 +15640,7 @@ const _hoisted_6$n = {
   class: "fa-solid fa-headphones"
 };
 const _hoisted_7$i = ["hidden"];
-const _sfc_main$K = /* @__PURE__ */ defineComponent({
+const _sfc_main$J = /* @__PURE__ */ defineComponent({
   __name: "GlobalSpeaker",
   setup(__props) {
     const ui = useUiStore();
@@ -15799,7 +15967,7 @@ const _hoisted_11$c = {
   "aria-live": "polite"
 };
 const _hoisted_12$b = { class: "side-value" };
-const _sfc_main$J = /* @__PURE__ */ defineComponent({
+const _sfc_main$I = /* @__PURE__ */ defineComponent({
   __name: "StatusDock",
   setup(__props) {
     const live = useLiveStore();
@@ -15893,9 +16061,9 @@ const _sfc_main$J = /* @__PURE__ */ defineComponent({
           _cache[3] || (_cache[3] = createBaseVNode("div", { class: "side-label" }, "Tasks", -1))
         ]),
         createBaseVNode("footer", _hoisted_6$m, [
-          createVNode(_sfc_main$K),
+          createVNode(_sfc_main$J),
           _cache[4] || (_cache[4] = createBaseVNode("div", { class: "dock-spacer" }, null, -1)),
-          createVNode(_sfc_main$L),
+          createVNode(_sfc_main$K),
           createBaseVNode("div", _hoisted_7$h, [
             (openBlock(true), createElementBlock(Fragment, null, renderList(pills.value, (pill) => {
               return openBlock(), createElementBlock("div", {
@@ -16082,7 +16250,7 @@ const _hoisted_2$A = ["innerHTML"];
 const _hoisted_3$v = { class: "vm-controls" };
 const _hoisted_4$r = { class: "voice-mode-status" };
 const HOLD_MS$1 = 250;
-const _sfc_main$I = /* @__PURE__ */ defineComponent({
+const _sfc_main$H = /* @__PURE__ */ defineComponent({
   __name: "VoiceModeOverlay",
   setup(__props) {
     const voice = useVoiceStore();
@@ -16619,7 +16787,7 @@ const _hoisted_21$6 = {
   class: "vm-reply vm-active"
 };
 const HOLD_MS = 250;
-const _sfc_main$H = /* @__PURE__ */ defineComponent({
+const _sfc_main$G = /* @__PURE__ */ defineComponent({
   __name: "VoiceTaskCreator",
   setup(__props) {
     const voice = useVoiceStore();
@@ -16982,7 +17150,7 @@ User's voice request: "${userText}"`;
       closeMode();
     });
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$Q, {
+      return openBlock(), createBlock(_sfc_main$P, {
         open: showModal.value,
         size: "lg",
         title: "Create a task from voice",
@@ -17143,8 +17311,8 @@ const _export_sfc = (sfc, props) => {
   }
   return target;
 };
-const VoiceTaskCreator = /* @__PURE__ */ _export_sfc(_sfc_main$H, [["__scopeId", "data-v-8998f977"]]);
-const _sfc_main$G = /* @__PURE__ */ defineComponent({
+const VoiceTaskCreator = /* @__PURE__ */ _export_sfc(_sfc_main$G, [["__scopeId", "data-v-8998f977"]]);
+const _sfc_main$F = /* @__PURE__ */ defineComponent({
   __name: "VoiceIsland",
   setup(__props) {
     const voice = useVoiceStore();
@@ -17170,7 +17338,7 @@ const _sfc_main$G = /* @__PURE__ */ defineComponent({
     });
     return (_ctx, _cache) => {
       return openBlock(), createBlock(Teleport, { to: "body" }, [
-        unref(voice).mode === "chat" ? (openBlock(), createBlock(_sfc_main$I, { key: 0 })) : createCommentVNode("", true),
+        unref(voice).mode === "chat" ? (openBlock(), createBlock(_sfc_main$H, { key: 0 })) : createCommentVNode("", true),
         createVNode(VoiceTaskCreator)
       ]);
     };
@@ -17244,9 +17412,10 @@ function refGlyph(ref2) {
       return "t";
     case "project":
       return "p";
-    // WAL-138: no glyph for legacy panels. "l" rendered as a 3px sliver that read
-    // as a stray pipe beside the label; these panels are named, not kind-coded.
-    case "legacy":
+    // WAL-138: no glyph for picker panels (formerly legacy:). "l" rendered as a 3px sliver.
+    case "tasks":
+      return "";
+    case "files":
       return "";
     case "chat":
       return "c";
@@ -17258,13 +17427,14 @@ function refLabel(ref2, tasksList, projectsList, chatsList) {
       return "Dashboard";
     case "file":
       return ref2.path.split("/").pop() || ref2.path;
-    // The picker that houses Tasks/Chats/Projects/Files sub-tabs is called "Open"
-    // — that is what the tab, the page title, and recents all say. The menu button
-    // that launches it (OpenMenu.vue) contains a "Tasks" item that names the
-    // sub-tab the user lands on, not the picker itself. Keep the two distinct:
-    // menu item → sub-tab name; tab/page/recents → "Open".
-    case "legacy":
-      return ref2.page === "tasks" ? "Open" : ref2.page.charAt(0).toUpperCase() + ref2.page.slice(1);
+    // The picker that houses Tasks/Chats/Projects sub-tabs is called "Open"
+    // — that is what the tab, the page title, and recents all say. The Files
+    // picker is called "Files". Keep menu-item names (sub-tabs) distinct from
+    // the tab/page/recents label for the picker itself.
+    case "tasks":
+      return "Open";
+    case "files":
+      return "Files";
     case "project": {
       const card = projectsList == null ? void 0 : projectsList.find((p2) => p2.slug === ref2.slug);
       return (card == null ? void 0 : card.title) || ref2.slug;
@@ -17287,8 +17457,10 @@ function refTitle(ref2, tasksList, projectsList, chatsList) {
       return "Dashboard";
     case "file":
       return ref2.path + (ref2.branch ? `@${ref2.branch}` : "");
-    case "legacy":
-      return ref2.page;
+    case "tasks":
+      return "Open";
+    case "files":
+      return "Files";
     case "project": {
       const card = projectsList == null ? void 0 : projectsList.find((p2) => p2.slug === ref2.slug);
       return (card == null ? void 0 : card.title) ? `${ref2.slug} — ${card.title}` : ref2.slug;
@@ -17305,47 +17477,6 @@ function refTitle(ref2, tasksList, projectsList, chatsList) {
     }
   }
 }
-function load$3(key, fallback) {
-  try {
-    const v2 = localStorage.getItem("tasks." + key);
-    if (v2 === null) return fallback;
-    return JSON.parse(v2);
-  } catch {
-    return fallback;
-  }
-}
-function save$1(key, value) {
-  try {
-    localStorage.setItem("tasks." + key, JSON.stringify(value));
-  } catch {
-  }
-}
-const useTasksStore = /* @__PURE__ */ defineStore("tasks", () => {
-  const view = /* @__PURE__ */ ref(load$3("view", "projects"));
-  const filter = /* @__PURE__ */ ref(load$3("filter", "all"));
-  const cache = /* @__PURE__ */ ref([]);
-  const expanded = /* @__PURE__ */ ref({});
-  const collapsed = /* @__PURE__ */ ref({});
-  const bulkSelected = /* @__PURE__ */ ref({});
-  const multiSelectActive = /* @__PURE__ */ ref(false);
-  const loaded = /* @__PURE__ */ ref(false);
-  const subViewMemory = /* @__PURE__ */ reactive(/* @__PURE__ */ new Map());
-  const nextDraft = /* @__PURE__ */ reactive(/* @__PURE__ */ new Map());
-  watch(view, (v2) => save$1("view", v2));
-  watch(filter, (v2) => save$1("filter", v2));
-  return {
-    view,
-    filter,
-    cache,
-    expanded,
-    collapsed,
-    bulkSelected,
-    multiSelectActive,
-    loaded,
-    subViewMemory,
-    nextDraft
-  };
-});
 const useProjectsStore = /* @__PURE__ */ defineStore("projects", () => {
   const list = /* @__PURE__ */ ref([]);
   const listLoaded = /* @__PURE__ */ ref(false);
@@ -17451,7 +17582,7 @@ const _hoisted_1$C = ["aria-expanded"];
 const _hoisted_2$y = ["data-recent-key", "title", "onClick"];
 const _hoisted_3$t = { class: "om-glyph" };
 const _hoisted_4$p = { class: "om-item-label" };
-const _sfc_main$F = /* @__PURE__ */ defineComponent({
+const _sfc_main$E = /* @__PURE__ */ defineComponent({
   __name: "OpenMenu",
   setup(__props) {
     const ws = useWorkspaceStore();
@@ -17507,16 +17638,16 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
     }
     function openTasks() {
       tasksStore.view = "all";
-      openPicker({ kind: "legacy", page: "tasks" });
+      openPicker({ kind: "tasks" });
     }
     function openProjects() {
       tasksStore.view = "projects";
       void projs.loadList();
-      openPicker({ kind: "legacy", page: "tasks" });
+      openPicker({ kind: "tasks" });
     }
     function openChats() {
       tasksStore.view = "chats";
-      openPicker({ kind: "legacy", page: "tasks" });
+      openPicker({ kind: "tasks" });
     }
     function openSearch() {
       kn.open();
@@ -17567,7 +17698,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
           title: "Open",
           onClick: toggle
         }, [..._cache[2] || (_cache[2] = [
-          createStaticVNode('<svg class="open-menu-ship" viewBox="0 0 120 96" width="25" height="21" fill="none" aria-hidden="true" data-v-c0b112e3><path d="M34 70 V30 M58 70 V14 M84 60 V28" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.55" data-v-c0b112e3></path><path d="M66 52 L100 24 Q106 40 98 60 Q82 58 66 52 Z" fill="currentColor" opacity="0.6" data-v-c0b112e3></path><path d="M30 44 L78 8 Q88 36 74 64 Q52 60 30 44 Z" fill="currentColor" opacity="0.92" data-v-c0b112e3></path><path d="M14 58 L50 26 Q58 46 48 66 Q30 64 14 58 Z" fill="currentColor" opacity="0.74" data-v-c0b112e3></path><path d="M16 70 H104 L95 84 Q90 89 82 89 H38 Q30 89 25 84 Z" fill="currentColor" data-v-c0b112e3></path></svg>', 1)
+          createStaticVNode('<svg class="open-menu-ship" viewBox="0 0 120 96" width="25" height="21" fill="none" aria-hidden="true" data-v-8c651c08><path d="M34 70 V30 M58 70 V14 M84 60 V28" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.55" data-v-8c651c08></path><path d="M66 52 L100 24 Q106 40 98 60 Q82 58 66 52 Z" fill="currentColor" opacity="0.6" data-v-8c651c08></path><path d="M30 44 L78 8 Q88 36 74 64 Q52 60 30 44 Z" fill="currentColor" opacity="0.92" data-v-8c651c08></path><path d="M14 58 L50 26 Q58 46 48 66 Q30 64 14 58 Z" fill="currentColor" opacity="0.74" data-v-8c651c08></path><path d="M16 70 H104 L95 84 Q90 89 82 89 H38 Q30 89 25 84 Z" fill="currentColor" data-v-8c651c08></path></svg>', 1)
         ])], 8, _hoisted_1$C),
         (openBlock(), createBlock(Teleport, { to: "body" }, [
           isOpen.value ? (openBlock(), createElementBlock("div", {
@@ -17610,7 +17741,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
               class: "open-menu-item",
               type: "button",
               role: "menuitem",
-              onClick: _cache[0] || (_cache[0] = ($event) => openPicker({ kind: "legacy", page: "files" }))
+              onClick: _cache[0] || (_cache[0] = ($event) => openPicker({ kind: "files" }))
             }, "Files"),
             createBaseVNode("button", {
               id: "tab-projects",
@@ -17669,7 +17800,7 @@ const _sfc_main$F = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const OpenMenu = /* @__PURE__ */ _export_sfc(_sfc_main$F, [["__scopeId", "data-v-c0b112e3"]]);
+const OpenMenu = /* @__PURE__ */ _export_sfc(_sfc_main$E, [["__scopeId", "data-v-8c651c08"]]);
 const _hoisted_1$B = {
   key: 0,
   class: "tos-group-label"
@@ -17686,7 +17817,7 @@ const _hoisted_10$b = { class: "tos-row-actions" };
 const _hoisted_11$a = ["title", "onClick"];
 const _hoisted_12$9 = ["onClick"];
 const _hoisted_13$8 = ["onClick"];
-const _sfc_main$E = /* @__PURE__ */ defineComponent({
+const _sfc_main$D = /* @__PURE__ */ defineComponent({
   __name: "TabOverflowSheet",
   props: {
     open: { type: Boolean },
@@ -17718,7 +17849,7 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
       ws.close(key);
     }
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$Q, {
+      return openBlock(), createBlock(_sfc_main$P, {
         size: "sheet",
         open: __props.open,
         title: "All tabs",
@@ -17800,7 +17931,7 @@ const _sfc_main$E = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const TabOverflowSheet = /* @__PURE__ */ _export_sfc(_sfc_main$E, [["__scopeId", "data-v-1a92f097"]]);
+const TabOverflowSheet = /* @__PURE__ */ _export_sfc(_sfc_main$D, [["__scopeId", "data-v-1a92f097"]]);
 const _hoisted_1$A = { class: "tab-strip-outer" };
 const _hoisted_2$w = { class: "ts-left-actions" };
 const _hoisted_3$r = ["data-key", "title", "aria-selected", "onClick", "onDblclick", "onMouseenter", "onMousedown", "onContextmenu", "onTouchstartPassive", "onDragstart", "onDragover", "onDrop"];
@@ -17835,7 +17966,7 @@ const _hoisted_14$7 = {
 };
 const _hoisted_15$7 = ["title"];
 const _hoisted_16$7 = ["title"];
-const _sfc_main$D = /* @__PURE__ */ defineComponent({
+const _sfc_main$C = /* @__PURE__ */ defineComponent({
   __name: "TabStrip",
   setup(__props) {
     const ws = useWorkspaceStore();
@@ -18224,7 +18355,7 @@ const _sfc_main$D = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const TabStrip = /* @__PURE__ */ _export_sfc(_sfc_main$D, [["__scopeId", "data-v-f3f94212"]]);
+const TabStrip = /* @__PURE__ */ _export_sfc(_sfc_main$C, [["__scopeId", "data-v-f3f94212"]]);
 function useReadAloud() {
   const queue2 = [];
   let queueRunning = false;
@@ -18301,7 +18432,7 @@ const _hoisted_2$v = { class: "chat-toolbar-left" };
 const _hoisted_3$q = ["hidden", "data-locked", "title"];
 const _hoisted_4$m = ["hidden", "value", "placeholder"];
 const _hoisted_5$l = ["hidden", "title"];
-const _sfc_main$C = /* @__PURE__ */ defineComponent({
+const _sfc_main$B = /* @__PURE__ */ defineComponent({
   __name: "ChatHeader",
   props: {
     chatId: {},
@@ -19602,7 +19733,7 @@ function stripFrontmatter(src) {
   if (!m2) return { fm: "", body: src };
   return { fm: m2[1], body: src.slice(m2[0].length) };
 }
-const _sfc_main$B = /* @__PURE__ */ defineComponent({
+const _sfc_main$A = /* @__PURE__ */ defineComponent({
   __name: "ChatMarkdown",
   props: {
     text: {}
@@ -19631,7 +19762,7 @@ const _hoisted_4$l = {
   class: "chat-msg-pill"
 };
 const _hoisted_5$k = { class: "chat-msg-meta-label" };
-const _sfc_main$A = /* @__PURE__ */ defineComponent({
+const _sfc_main$z = /* @__PURE__ */ defineComponent({
   __name: "ChatMessage",
   props: {
     msg: {}
@@ -19670,7 +19801,7 @@ const _sfc_main$A = /* @__PURE__ */ defineComponent({
           createBaseVNode("span", _hoisted_3$p, toDisplayString(isUser.value ? "You" : "Claude"), 1),
           isPending.value ? (openBlock(), createElementBlock("span", _hoisted_4$l, "queued")) : createCommentVNode("", true)
         ]),
-        createVNode(_sfc_main$B, {
+        createVNode(_sfc_main$A, {
           class: "chat-msg-text",
           text: __props.msg.text || ""
         }, null, 8, ["text"]),
@@ -19714,7 +19845,7 @@ const _hoisted_4$k = ["onClick"];
 const _hoisted_5$j = { class: "chat-picker-item-title" };
 const _hoisted_6$i = { class: "chat-picker-item-desc" };
 const CHAT_MSG_RENDER_M = 50;
-const _sfc_main$z = /* @__PURE__ */ defineComponent({
+const _sfc_main$y = /* @__PURE__ */ defineComponent({
   __name: "ChatMessageList",
   props: {
     chatId: {},
@@ -19852,7 +19983,7 @@ const _sfc_main$z = /* @__PURE__ */ defineComponent({
           ], 64))
         ])) : createCommentVNode("", true),
         (openBlock(true), createElementBlock(Fragment, null, renderList(visibleMessages.value, (msg, i) => {
-          return openBlock(), createBlock(_sfc_main$A, {
+          return openBlock(), createBlock(_sfc_main$z, {
             key: String(renderFrom.value + i),
             msg,
             onSpeak: _cache[1] || (_cache[1] = (text) => emit2("speak", text)),
@@ -19877,7 +20008,7 @@ const _hoisted_3$n = ["value"];
 const _hoisted_4$j = { class: "chat-actions" };
 const _hoisted_5$i = ["disabled"];
 const _hoisted_6$h = ["disabled"];
-const _sfc_main$y = /* @__PURE__ */ defineComponent({
+const _sfc_main$x = /* @__PURE__ */ defineComponent({
   __name: "ChatComposer",
   props: {
     chatId: {},
@@ -20020,7 +20151,7 @@ const _hoisted_3$m = ["data-chat-id"];
 const _hoisted_4$i = { class: "chat-history-preview" };
 const _hoisted_5$h = { class: "chat-history-meta" };
 const _hoisted_6$g = ["title", "aria-label"];
-const _sfc_main$x = /* @__PURE__ */ defineComponent({
+const _sfc_main$w = /* @__PURE__ */ defineComponent({
   __name: "ChatRow",
   props: {
     chat: {},
@@ -20119,7 +20250,7 @@ const _hoisted_6$f = {
   class: "chat-history-empty"
 };
 const CHAT_LIST_RENDER_N = 20;
-const _sfc_main$w = /* @__PURE__ */ defineComponent({
+const _sfc_main$v = /* @__PURE__ */ defineComponent({
   __name: "ChatPicker",
   props: {
     activeChatId: {}
@@ -20203,7 +20334,7 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
         createBaseVNode("div", _hoisted_4$h, [
           allChats.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_5$g, "No saved chats")) : isSearching.value && searchResults.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_6$f, 'No chats match "' + toDisplayString(search.value.trim()) + '"', 1)) : createCommentVNode("", true),
           (openBlock(true), createElementBlock(Fragment, null, renderList(displayedChats.value, (chat) => {
-            return openBlock(), createBlock(_sfc_main$x, {
+            return openBlock(), createBlock(_sfc_main$w, {
               key: chat.id,
               chat,
               "is-active": chat.id === __props.activeChatId,
@@ -20219,7 +20350,7 @@ const _sfc_main$w = /* @__PURE__ */ defineComponent({
 });
 const _hoisted_1$t = { class: "chat-view" };
 const _hoisted_2$p = { class: "chat-view-main" };
-const _sfc_main$v = /* @__PURE__ */ defineComponent({
+const _sfc_main$u = /* @__PURE__ */ defineComponent({
   __name: "ChatView",
   props: {
     resource: {}
@@ -20499,7 +20630,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
     return (_ctx, _cache) => {
       var _a2, _b, _c, _d;
       return openBlock(), createElementBlock("div", _hoisted_1$t, [
-        showPicker.value ? (openBlock(), createBlock(_sfc_main$w, {
+        showPicker.value ? (openBlock(), createBlock(_sfc_main$v, {
           key: 0,
           class: "chat-view-picker",
           "active-chat-id": chatId.value,
@@ -20508,7 +20639,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
           onClose: onPickerClose
         }, null, 8, ["active-chat-id"])) : createCommentVNode("", true),
         createBaseVNode("div", _hoisted_2$p, [
-          createVNode(_sfc_main$C, {
+          createVNode(_sfc_main$B, {
             "chat-id": chatId.value,
             "chat-name": chatName.value,
             "agent-display-name": ((_a2 = agentInfo.value) == null ? void 0 : _a2.displayName) ?? ((_b = agentInfo.value) == null ? void 0 : _b.name) ?? "",
@@ -20523,7 +20654,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
             onRename,
             onDelete
           }, null, 8, ["chat-id", "chat-name", "agent-display-name", "agent-emoji", "agent-description", "is-agent-locked", "session-id", "session-turn-count", "picker-open", "has-messages"]),
-          createVNode(_sfc_main$z, {
+          createVNode(_sfc_main$y, {
             ref_key: "msgListRef",
             ref: msgListRef,
             "chat-id": chatId.value,
@@ -20535,7 +20666,7 @@ const _sfc_main$v = /* @__PURE__ */ defineComponent({
             onStop,
             onPickAgent
           }, null, 8, ["chat-id", "messages", "agents-fetched", "agents", "pending-agent-id"]),
-          createVNode(_sfc_main$y, {
+          createVNode(_sfc_main$x, {
             "chat-id": chatId.value,
             draft: draft.value,
             "has-messages": messages.value.length > 0,
@@ -20575,23 +20706,36 @@ function useResource(key, spec, opts) {
   const resolvedKey = () => typeof key === "string" ? key : key.value;
   if (opts == null ? void 0 : opts.keepAliveAware) {
     let skipNextActivated = false;
+    let bound = false;
     onMounted(() => {
       skipNextActivated = true;
-      live.bind(resolvedKey(), spec);
+      if (!bound) {
+        bound = true;
+        live.bind(resolvedKey(), spec);
+      }
     });
     onActivated(() => {
       if (skipNextActivated) {
         skipNextActivated = false;
         return;
       }
-      live.bind(resolvedKey(), spec);
+      if (!bound) {
+        bound = true;
+        live.bind(resolvedKey(), spec);
+      }
     });
     onDeactivated(() => {
       skipNextActivated = false;
-      live.unbind(resolvedKey());
+      if (bound) {
+        bound = false;
+        live.unbind(resolvedKey());
+      }
     });
     onBeforeUnmount(() => {
-      live.unbind(resolvedKey());
+      if (bound) {
+        bound = false;
+        live.unbind(resolvedKey());
+      }
     });
   } else {
     onMounted(() => {
@@ -20639,7 +20783,7 @@ const useDashboardStore = /* @__PURE__ */ defineStore("dashboard", () => {
   return { clockFormat, collapsedSections, toggleSection, isCollapsed };
 });
 const _hoisted_1$s = ["placeholder"];
-const _sfc_main$u = /* @__PURE__ */ defineComponent({
+const _sfc_main$t = /* @__PURE__ */ defineComponent({
   __name: "SearchBox",
   props: {
     corpusLabel: {}
@@ -20698,7 +20842,7 @@ const _sfc_main$u = /* @__PURE__ */ defineComponent({
 const _hoisted_1$r = { class: "hero" };
 const _hoisted_2$o = { class: "date" };
 const _hoisted_3$k = { class: "message" };
-const _sfc_main$t = /* @__PURE__ */ defineComponent({
+const _sfc_main$s = /* @__PURE__ */ defineComponent({
   __name: "DashboardHero",
   setup(__props) {
     const dash = useDashboardStore();
@@ -20853,7 +20997,7 @@ const _sfc_main$t = /* @__PURE__ */ defineComponent({
         }, toDisplayString(clockTime.value), 513),
         createBaseVNode("div", _hoisted_2$o, toDisplayString(clockDate.value), 1),
         createBaseVNode("div", _hoisted_3$k, toDisplayString(greeting.value), 1),
-        createVNode(_sfc_main$u, { "corpus-label": corpusLabel.value }, null, 8, ["corpus-label"]),
+        createVNode(_sfc_main$t, { "corpus-label": corpusLabel.value }, null, 8, ["corpus-label"]),
         _cache[2] || (_cache[2] = createBaseVNode("a", {
           class: "repo-cta",
           href: "https://github.com/caravelhq/caravel",
@@ -20939,7 +21083,7 @@ const _hoisted_6$e = { class: "task-tree-meta" };
 const _hoisted_7$d = { class: "task-tree-id" };
 const _hoisted_8$d = { class: "task-tree-agent" };
 const _hoisted_9$c = { class: "task-tree-headline" };
-const _sfc_main$s = /* @__PURE__ */ defineComponent({
+const _sfc_main$r = /* @__PURE__ */ defineComponent({
   __name: "TaskRow",
   props: {
     task: {},
@@ -21040,7 +21184,7 @@ const _hoisted_9$b = {
   key: 0,
   class: "db-tier-empty"
 };
-const _sfc_main$r = /* @__PURE__ */ defineComponent({
+const _sfc_main$q = /* @__PURE__ */ defineComponent({
   __name: "TierSection",
   props: {
     sectionKey: {},
@@ -21086,7 +21230,7 @@ const _sfc_main$r = /* @__PURE__ */ defineComponent({
       }
     }
     function openAllTasks() {
-      const ref2 = { kind: "legacy", page: "tasks" };
+      const ref2 = { kind: "tasks" };
       workspace.open(ref2);
       workspace.pin(workspace.refKey(ref2));
     }
@@ -21132,7 +21276,7 @@ const _sfc_main$r = /* @__PURE__ */ defineComponent({
           createBaseVNode("div", _hoisted_8$c, [
             !visibleRows.value.length ? (openBlock(), createElementBlock("div", _hoisted_9$b, "Nothing here.")) : createCommentVNode("", true),
             (openBlock(true), createElementBlock(Fragment, null, renderList(visibleRows.value, (row) => {
-              return openBlock(), createBlock(_sfc_main$s, {
+              return openBlock(), createBlock(_sfc_main$r, {
                 key: row.id,
                 task: row,
                 selectable: __props.selectable,
@@ -21165,7 +21309,7 @@ const _hoisted_1$o = {
   class: "db-tiers",
   "aria-label": "Attention tiers"
 };
-const _sfc_main$q = /* @__PURE__ */ defineComponent({
+const _sfc_main$p = /* @__PURE__ */ defineComponent({
   __name: "AttentionTiers",
   setup(__props) {
     const attention = useAttentionStore();
@@ -21191,22 +21335,22 @@ const _sfc_main$q = /* @__PURE__ */ defineComponent({
     });
     return (_ctx, _cache) => {
       return openBlock(), createElementBlock("div", _hoisted_1$o, [
-        createVNode(_sfc_main$r, {
+        createVNode(_sfc_main$q, {
           "section-key": "triage",
           title: "Triage",
           tier: triageTier.value
         }, null, 8, ["tier"]),
-        createVNode(_sfc_main$r, {
+        createVNode(_sfc_main$q, {
           "section-key": "blocked",
           title: "Blocked",
           tier: blockedTier.value
         }, null, 8, ["tier"]),
-        createVNode(_sfc_main$r, {
+        createVNode(_sfc_main$q, {
           "section-key": "paused",
           title: "Paused",
           tier: pausedTier.value
         }, null, 8, ["tier"]),
-        createVNode(_sfc_main$r, {
+        createVNode(_sfc_main$q, {
           "section-key": "reports",
           title: "Reports",
           tier: reportsTier.value,
@@ -21224,7 +21368,7 @@ const _hoisted_1$n = {
 };
 const _hoisted_2$l = { class: "db-totals-done" };
 const _hoisted_3$h = { class: "db-totals-failed" };
-const _sfc_main$p = /* @__PURE__ */ defineComponent({
+const _sfc_main$o = /* @__PURE__ */ defineComponent({
   __name: "TotalsLine",
   props: {
     totals: {}
@@ -21236,7 +21380,7 @@ const _sfc_main$p = /* @__PURE__ */ defineComponent({
         createBaseVNode("button", {
           class: "db-totals-btn",
           type: "button",
-          onClick: _cache[0] || (_cache[0] = ($event) => unref(workspace).open({ kind: "legacy", page: "tasks" }))
+          onClick: _cache[0] || (_cache[0] = ($event) => unref(workspace).open({ kind: "tasks" }))
         }, [
           createBaseVNode("span", null, toDisplayString(__props.totals.open ?? 0) + " open", 1),
           _cache[1] || (_cache[1] = createBaseVNode("span", { class: "db-totals-sep" }, "·", -1)),
@@ -21265,7 +21409,7 @@ const _hoisted_9$a = { class: "db-sched-actions" };
 const _hoisted_10$9 = ["disabled"];
 const _hoisted_11$8 = { style: { "margin": "0 0 16px", "font-size": "13px", "color": "#c8daf0" } };
 const _hoisted_12$7 = { style: { "display": "flex", "gap": "8px", "justify-content": "flex-end" } };
-const _sfc_main$o = /* @__PURE__ */ defineComponent({
+const _sfc_main$n = /* @__PURE__ */ defineComponent({
   __name: "ScheduleRow",
   props: {
     template: {}
@@ -21340,7 +21484,7 @@ const _sfc_main$o = /* @__PURE__ */ defineComponent({
             onClick: _cache[0] || (_cache[0] = ($event) => confirmOpen.value = true)
           }, "Delete")
         ]),
-        createVNode(_sfc_main$Q, {
+        createVNode(_sfc_main$P, {
           open: confirmOpen.value,
           size: "sm",
           title: "Delete schedule?",
@@ -21392,7 +21536,7 @@ const _hoisted_6$b = {
   key: 3,
   style: { "font-size": "12px", "color": "var(--muted)", "margin-top": "6px" }
 };
-const _sfc_main$n = /* @__PURE__ */ defineComponent({
+const _sfc_main$m = /* @__PURE__ */ defineComponent({
   __name: "ScheduleList",
   props: {
     templates: {},
@@ -21465,7 +21609,7 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
         ]),
         __props.loading ? (openBlock(), createElementBlock("div", _hoisted_3$f, "Loading…")) : !__props.templates.length ? (openBlock(), createElementBlock("div", _hoisted_4$d, "No scheduled tasks yet.")) : (openBlock(), createElementBlock("div", _hoisted_5$c, [
           (openBlock(true), createElementBlock(Fragment, null, renderList(__props.templates, (t) => {
-            return openBlock(), createBlock(_sfc_main$o, {
+            return openBlock(), createBlock(_sfc_main$n, {
               key: t.id,
               template: t,
               onPause,
@@ -21481,7 +21625,7 @@ const _sfc_main$n = /* @__PURE__ */ defineComponent({
 });
 const _hoisted_1$k = { id: "dashboard-panel" };
 const _hoisted_2$i = { class: "dashboard-settings-row" };
-const _sfc_main$m = /* @__PURE__ */ defineComponent({
+const _sfc_main$l = /* @__PURE__ */ defineComponent({
   __name: "DashboardView",
   setup(__props) {
     const attentionStore = useAttentionStore();
@@ -21550,10 +21694,10 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
     }
     return (_ctx, _cache) => {
       return openBlock(), createElementBlock("div", _hoisted_1$k, [
-        createVNode(_sfc_main$t),
-        createVNode(_sfc_main$p, { totals: totals.value }, null, 8, ["totals"]),
-        createVNode(_sfc_main$q),
-        createVNode(_sfc_main$n, {
+        createVNode(_sfc_main$s),
+        createVNode(_sfc_main$o, { totals: totals.value }, null, 8, ["totals"]),
+        createVNode(_sfc_main$p),
+        createVNode(_sfc_main$m, {
           templates: templates.value,
           loading: schedulesLoading.value,
           onRefresh: onSchedulesRefresh
@@ -21570,7 +21714,7 @@ const _sfc_main$m = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const DashboardView = /* @__PURE__ */ _export_sfc(_sfc_main$m, [["__scopeId", "data-v-0e1d2c13"]]);
+const DashboardView = /* @__PURE__ */ _export_sfc(_sfc_main$l, [["__scopeId", "data-v-0e1d2c13"]]);
 const _hoisted_1$j = {
   key: 0,
   class: "ev-header"
@@ -21607,7 +21751,7 @@ const _hoisted_16$6 = {
   key: 4,
   class: "ev-meta-updated"
 };
-const _sfc_main$l = /* @__PURE__ */ defineComponent({
+const _sfc_main$k = /* @__PURE__ */ defineComponent({
   __name: "EnvelopeHeader",
   props: {
     task: {}
@@ -21817,7 +21961,7 @@ const _sfc_main$l = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const EnvelopeHeader = /* @__PURE__ */ _export_sfc(_sfc_main$l, [["__scopeId", "data-v-bd1225f5"]]);
+const EnvelopeHeader = /* @__PURE__ */ _export_sfc(_sfc_main$k, [["__scopeId", "data-v-bd1225f5"]]);
 const _hoisted_1$i = {
   key: 0,
   class: "ev-actions"
@@ -21873,7 +22017,7 @@ const _hoisted_21$5 = {
   class: "ev-action-error",
   role: "alert"
 };
-const _sfc_main$k = /* @__PURE__ */ defineComponent({
+const _sfc_main$j = /* @__PURE__ */ defineComponent({
   __name: "TaskActions",
   props: {
     task: {},
@@ -22276,7 +22420,7 @@ const _sfc_main$k = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const TaskActions = /* @__PURE__ */ _export_sfc(_sfc_main$k, [["__scopeId", "data-v-dc8d4fe1"]]);
+const TaskActions = /* @__PURE__ */ _export_sfc(_sfc_main$j, [["__scopeId", "data-v-dc8d4fe1"]]);
 const _hoisted_1$h = {
   key: 0,
   class: "ev-sections"
@@ -22330,7 +22474,7 @@ const _hoisted_20$4 = {
   class: "ev-ctx-item"
 };
 const _hoisted_21$4 = ["data-open-file", "data-from-task"];
-const _sfc_main$j = /* @__PURE__ */ defineComponent({
+const _sfc_main$i = /* @__PURE__ */ defineComponent({
   __name: "EnvelopeSections",
   props: {
     chain: {}
@@ -22390,7 +22534,7 @@ const _sfc_main$j = /* @__PURE__ */ defineComponent({
         ])) : createCommentVNode("", true),
         ancestors.value.length || children.value.length ? (openBlock(), createElementBlock("div", _hoisted_6$8, [
           (openBlock(true), createElementBlock(Fragment, null, renderList(ancestors.value, (a, i) => {
-            return openBlock(), createBlock(_sfc_main$s, {
+            return openBlock(), createBlock(_sfc_main$r, {
               key: a.id,
               task: a,
               depth: i,
@@ -22398,14 +22542,14 @@ const _sfc_main$j = /* @__PURE__ */ defineComponent({
               onOpen: _cache[0] || (_cache[0] = (id) => emit2("open-task", id))
             }, null, 8, ["task", "depth", "marker"]);
           }), 128)),
-          createVNode(_sfc_main$s, {
+          createVNode(_sfc_main$r, {
             task: task.value,
             depth: ancestors.value.length,
             marker: ancestors.value.length === 0 ? "●" : "└",
             "is-current": true
           }, null, 8, ["task", "depth", "marker"]),
           (openBlock(true), createElementBlock(Fragment, null, renderList(children.value, (c, j2) => {
-            return openBlock(), createBlock(_sfc_main$s, {
+            return openBlock(), createBlock(_sfc_main$r, {
               key: c.id,
               task: c,
               depth: ancestors.value.length + 1,
@@ -22467,7 +22611,7 @@ const _sfc_main$j = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const EnvelopeSections = /* @__PURE__ */ _export_sfc(_sfc_main$j, [["__scopeId", "data-v-03aa995a"]]);
+const EnvelopeSections = /* @__PURE__ */ _export_sfc(_sfc_main$i, [["__scopeId", "data-v-03aa995a"]]);
 /*! js-yaml 4.1.1 https://github.com/nodeca/js-yaml @license MIT */
 function isNothing(subject) {
   return typeof subject === "undefined" || subject === null;
@@ -24937,7 +25081,7 @@ function highlightVueBlockContent(content, blockName) {
   if (blockName === "style") return highlightCss(content);
   return highlightHtml(content);
 }
-const _sfc_main$i = /* @__PURE__ */ defineComponent({
+const _sfc_main$h = /* @__PURE__ */ defineComponent({
   __name: "DocViewer",
   props: {
     path: {},
@@ -25055,7 +25199,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
       const focused = ws.focusedActiveRef;
       if (!focused) return;
       const isFocusedFile = focused.kind === "file" && focused.path === props.path;
-      const isFocusedLegacyTasks = focused.kind === "legacy" && focused.page === "tasks";
+      const isFocusedLegacyTasks = focused.kind === "tasks";
       if (isFocusedFile || isFocusedLegacyTasks) {
         ui.raText = text;
         ui.raFilePath = isFocusedFile && filePath ? filePath : null;
@@ -25286,7 +25430,7 @@ const _sfc_main$i = /* @__PURE__ */ defineComponent({
 });
 const _hoisted_1$g = { class: "ev-report-doc-tabs" };
 const _hoisted_2$e = ["data-open-file"];
-const _sfc_main$h = /* @__PURE__ */ defineComponent({
+const _sfc_main$g = /* @__PURE__ */ defineComponent({
   __name: "ReportDocTabs",
   props: {
     paths: {},
@@ -25310,13 +25454,13 @@ const _sfc_main$h = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const ReportDocTabs = /* @__PURE__ */ _export_sfc(_sfc_main$h, [["__scopeId", "data-v-90961148"]]);
+const ReportDocTabs = /* @__PURE__ */ _export_sfc(_sfc_main$g, [["__scopeId", "data-v-90961148"]]);
 const _hoisted_1$f = { class: "ev-report-pane" };
 const _hoisted_2$d = {
   key: 0,
   class: "task-panel-loading"
 };
-const _sfc_main$g = /* @__PURE__ */ defineComponent({
+const _sfc_main$f = /* @__PURE__ */ defineComponent({
   __name: "ReportPane",
   props: {
     task: {}
@@ -25345,7 +25489,7 @@ const _sfc_main$g = /* @__PURE__ */ defineComponent({
             paths: allPaths.value,
             "active-path": activePath.value
           }, null, 8, ["paths", "active-path"])) : createCommentVNode("", true),
-          createVNode(_sfc_main$i, {
+          createVNode(_sfc_main$h, {
             path: activePath.value,
             kind: "report"
           }, null, 8, ["path"])
@@ -25354,7 +25498,7 @@ const _sfc_main$g = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const ReportPane = /* @__PURE__ */ _export_sfc(_sfc_main$g, [["__scopeId", "data-v-fc1b610f"]]);
+const ReportPane = /* @__PURE__ */ _export_sfc(_sfc_main$f, [["__scopeId", "data-v-fc1b610f"]]);
 const _hoisted_1$e = {
   key: 0,
   class: "nx-root"
@@ -25379,7 +25523,7 @@ const _hoisted_11$4 = {
   key: 1,
   class: "nx-loading"
 };
-const _sfc_main$f = /* @__PURE__ */ defineComponent({
+const _sfc_main$e = /* @__PURE__ */ defineComponent({
   __name: "NextPrompt",
   props: {
     task: {}
@@ -25509,7 +25653,7 @@ const _sfc_main$f = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const NextPrompt = /* @__PURE__ */ _export_sfc(_sfc_main$f, [["__scopeId", "data-v-f294d27a"]]);
+const NextPrompt = /* @__PURE__ */ _export_sfc(_sfc_main$e, [["__scopeId", "data-v-f294d27a"]]);
 const _hoisted_1$d = { class: "ev-top-row" };
 const _hoisted_2$b = {
   role: "tablist",
@@ -25535,7 +25679,7 @@ const _hoisted_10$4 = {
   key: 3,
   class: "ev-pane ev-pane-next"
 };
-const _sfc_main$e = /* @__PURE__ */ defineComponent({
+const _sfc_main$d = /* @__PURE__ */ defineComponent({
   __name: "EnvelopeView",
   props: {
     resource: {}
@@ -25692,9 +25836,9 @@ const _sfc_main$e = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const EnvelopeView = /* @__PURE__ */ _export_sfc(_sfc_main$e, [["__scopeId", "data-v-cc450b21"]]);
+const EnvelopeView = /* @__PURE__ */ _export_sfc(_sfc_main$d, [["__scopeId", "data-v-cc450b21"]]);
 const _hoisted_1$c = { class: "file-view-root" };
-const _sfc_main$d = /* @__PURE__ */ defineComponent({
+const _sfc_main$c = /* @__PURE__ */ defineComponent({
   __name: "FileView",
   props: {
     resource: {}
@@ -25702,7 +25846,7 @@ const _sfc_main$d = /* @__PURE__ */ defineComponent({
   setup(__props) {
     return (_ctx, _cache) => {
       return openBlock(), createElementBlock("div", _hoisted_1$c, [
-        __props.resource.kind === "file" ? (openBlock(), createBlock(_sfc_main$i, {
+        __props.resource.kind === "file" ? (openBlock(), createBlock(_sfc_main$h, {
           key: 0,
           path: __props.resource.path,
           branch: __props.resource.branch,
@@ -25712,7 +25856,336 @@ const _sfc_main$d = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const FileView = /* @__PURE__ */ _export_sfc(_sfc_main$d, [["__scopeId", "data-v-187f5cbd"]]);
+const FileView = /* @__PURE__ */ _export_sfc(_sfc_main$c, [["__scopeId", "data-v-187f5cbd"]]);
+function load(key, fallback) {
+  try {
+    const v2 = localStorage.getItem("files." + key);
+    if (v2 === null) return fallback;
+    return JSON.parse(v2);
+  } catch {
+    return fallback;
+  }
+}
+function save(key, value) {
+  try {
+    localStorage.setItem("files." + key, JSON.stringify(value));
+  } catch {
+  }
+}
+const useFilesStore = /* @__PURE__ */ defineStore("files", () => {
+  const currentDir = /* @__PURE__ */ ref(load("currentDir", "."));
+  const selectedBranch = /* @__PURE__ */ ref(load("selectedBranch", ""));
+  const loaded = /* @__PURE__ */ ref(false);
+  watch(currentDir, (v2) => save("currentDir", v2));
+  watch(selectedBranch, (v2) => save("selectedBranch", v2));
+  const entries = /* @__PURE__ */ ref([]);
+  const loading = /* @__PURE__ */ ref(false);
+  const error = /* @__PURE__ */ ref(null);
+  const branches = /* @__PURE__ */ ref([]);
+  const headBranch = /* @__PURE__ */ ref("");
+  const activeRepoRoot = /* @__PURE__ */ ref(".");
+  const rootLabel = /* @__PURE__ */ ref("");
+  const hasRepo = /* @__PURE__ */ ref(false);
+  async function loadDirectory(dirPath) {
+    currentDir.value = dirPath || ".";
+    loading.value = true;
+    error.value = null;
+    entries.value = [];
+    try {
+      let url = "/api/files/list?path=" + encodeURIComponent(currentDir.value);
+      if (selectedBranch.value) url += "&branch=" + encodeURIComponent(selectedBranch.value);
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "failed");
+      if (data.root && data.root !== activeRepoRoot.value) {
+        activeRepoRoot.value = data.root;
+        selectedBranch.value = "";
+      }
+      hasRepo.value = !!data.hasRepo;
+      headBranch.value = data.current || "";
+      entries.value = data.entries;
+    } catch (err) {
+      error.value = String(err instanceof Error ? err.message : err);
+    } finally {
+      loading.value = false;
+    }
+  }
+  async function refreshBranches() {
+    try {
+      const res = await fetch(
+        "/api/git/branches?path=" + encodeURIComponent(currentDir.value || ".")
+      );
+      const data = await res.json();
+      if (!data.ok) {
+        hasRepo.value = false;
+        branches.value = [];
+        selectedBranch.value = "";
+        headBranch.value = "";
+        return;
+      }
+      const hasR = data.hasRepo !== false && (data.branches || []).length > 0;
+      hasRepo.value = hasR;
+      if (hasR) {
+        if (data.root) activeRepoRoot.value = data.root;
+        if (data.rootLabel) rootLabel.value = data.rootLabel;
+        headBranch.value = data.current || "";
+        branches.value = data.branches || [];
+        if (!selectedBranch.value) selectedBranch.value = headBranch.value;
+      } else {
+        branches.value = [];
+        selectedBranch.value = "";
+        headBranch.value = "";
+      }
+    } catch {
+      hasRepo.value = false;
+      branches.value = [];
+    }
+  }
+  return {
+    currentDir,
+    selectedBranch,
+    loaded,
+    entries,
+    loading,
+    error,
+    branches,
+    headBranch,
+    activeRepoRoot,
+    rootLabel,
+    hasRepo,
+    loadDirectory,
+    refreshBranches
+  };
+});
+const _hoisted_1$b = ["title", "hidden", "value"];
+const _hoisted_2$a = ["value"];
+const _hoisted_3$9 = ["value"];
+const _sfc_main$b = /* @__PURE__ */ defineComponent({
+  __name: "FileBranchSelect",
+  props: {
+    branches: {},
+    headBranch: {},
+    selectedBranch: {},
+    rootLabel: {},
+    hasRepo: { type: Boolean }
+  },
+  emits: ["change"],
+  setup(__props) {
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("select", {
+        id: "files-branch-select",
+        class: "files-branch-select",
+        title: __props.rootLabel ? "Repo: " + __props.rootLabel : "Branch",
+        hidden: !__props.hasRepo,
+        value: __props.selectedBranch,
+        onChange: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("change", $event.target.value))
+      }, [
+        __props.selectedBranch && !__props.branches.includes(__props.selectedBranch) ? (openBlock(), createElementBlock("option", {
+          key: 0,
+          value: __props.selectedBranch
+        }, toDisplayString(__props.selectedBranch), 9, _hoisted_2$a)) : createCommentVNode("", true),
+        (openBlock(true), createElementBlock(Fragment, null, renderList(__props.branches, (b2) => {
+          return openBlock(), createElementBlock("option", {
+            key: b2,
+            value: b2
+          }, toDisplayString(b2 === __props.headBranch ? b2 + " (current)" : b2), 9, _hoisted_3$9);
+        }), 128))
+      ], 40, _hoisted_1$b);
+    };
+  }
+});
+const _hoisted_1$a = {
+  id: "files-breadcrumb",
+  class: "files-breadcrumb"
+};
+const _hoisted_2$9 = ["onClick"];
+const _sfc_main$a = /* @__PURE__ */ defineComponent({
+  __name: "FileBreadcrumb",
+  props: {
+    dirPath: {}
+  },
+  emits: ["navigate"],
+  setup(__props) {
+    function segments(dirPath) {
+      if (!dirPath || dirPath === ".") return [];
+      return dirPath.split("/").map((label, i, parts) => ({
+        label,
+        path: parts.slice(0, i + 1).join("/")
+      }));
+    }
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("div", _hoisted_1$a, [
+        createBaseVNode("button", {
+          type: "button",
+          class: "files-crumb-btn",
+          onClick: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("navigate", "."))
+        }, "~"),
+        (openBlock(true), createElementBlock(Fragment, null, renderList(segments(__props.dirPath), (seg) => {
+          return openBlock(), createElementBlock(Fragment, {
+            key: seg.path
+          }, [
+            _cache[1] || (_cache[1] = createBaseVNode("span", { class: "files-crumb-sep" }, " / ", -1)),
+            createBaseVNode("button", {
+              type: "button",
+              class: "files-crumb-btn",
+              onClick: ($event) => _ctx.$emit("navigate", seg.path)
+            }, toDisplayString(seg.label), 9, _hoisted_2$9)
+          ], 64);
+        }), 128))
+      ]);
+    };
+  }
+});
+const FileBreadcrumb = /* @__PURE__ */ _export_sfc(_sfc_main$a, [["__scopeId", "data-v-a95e6a0f"]]);
+const _hoisted_1$9 = ["data-path", "data-type", "draggable"];
+const _hoisted_2$8 = { class: "files-item-icon" };
+const _hoisted_3$8 = ["title"];
+const _hoisted_4$7 = {
+  key: 0,
+  class: "files-item-right"
+};
+const _hoisted_5$6 = {
+  key: 0,
+  class: "files-item-size"
+};
+const _sfc_main$9 = /* @__PURE__ */ defineComponent({
+  __name: "FileRow",
+  props: {
+    entry: {}
+  },
+  emits: ["open", "throw-open"],
+  setup(__props, { emit: __emit }) {
+    const props = __props;
+    const emit2 = __emit;
+    function onDragStart(ev) {
+      if (!ev.dataTransfer) return;
+      const ref2 = JSON.stringify({ kind: "file", path: props.entry.path });
+      ev.dataTransfer.setData("application/x-caravel-ref", ref2);
+      ev.dataTransfer.setData("text/plain", props.entry.path);
+      ev.dataTransfer.effectAllowed = "copy";
+    }
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("button", {
+        type: "button",
+        class: "files-item",
+        "data-path": __props.entry.path,
+        "data-type": __props.entry.type,
+        draggable: __props.entry.type === "file" ? true : void 0,
+        onClick: _cache[1] || (_cache[1] = ($event) => emit2("open", __props.entry.path, __props.entry.type)),
+        onDragstart: onDragStart
+      }, [
+        createBaseVNode("span", _hoisted_2$8, toDisplayString(unref(fileIcon)(__props.entry)), 1),
+        createBaseVNode("span", {
+          class: "files-item-name",
+          title: __props.entry.isSymlink ? "symlink" : void 0
+        }, toDisplayString(__props.entry.name) + toDisplayString(__props.entry.isSymlink ? " ↗" : ""), 9, _hoisted_3$8),
+        __props.entry.type === "file" ? (openBlock(), createElementBlock("span", _hoisted_4$7, [
+          __props.entry.size != null ? (openBlock(), createElementBlock("span", _hoisted_5$6, toDisplayString(unref(fmtSize)(__props.entry.size)), 1)) : createCommentVNode("", true),
+          createBaseVNode("button", {
+            type: "button",
+            class: "files-throw-btn",
+            title: "Open in other group",
+            onClick: _cache[0] || (_cache[0] = withModifiers(($event) => emit2("throw-open", __props.entry.path), ["stop"]))
+          }, "⇥")
+        ])) : createCommentVNode("", true)
+      ], 40, _hoisted_1$9);
+    };
+  }
+});
+const FileRow = /* @__PURE__ */ _export_sfc(_sfc_main$9, [["__scopeId", "data-v-da0642f8"]]);
+const _hoisted_1$8 = {
+  id: "files-panel",
+  class: "files-panel"
+};
+const _hoisted_2$7 = { class: "files-toolbar" };
+const _hoisted_3$7 = { class: "files-toolbar-row files-toolbar-row-branch" };
+const _hoisted_4$6 = { class: "files-toolbar-row files-toolbar-row-crumb" };
+const _hoisted_5$5 = {
+  class: "files-list",
+  id: "files-list"
+};
+const _hoisted_6$5 = {
+  key: 0,
+  class: "files-loading"
+};
+const _hoisted_7$5 = {
+  key: 1,
+  class: "files-loading"
+};
+const _hoisted_8$5 = {
+  key: 2,
+  class: "files-loading"
+};
+const _sfc_main$8 = /* @__PURE__ */ defineComponent({
+  __name: "FilesPage",
+  setup(__props) {
+    const ws = useWorkspaceStore();
+    const files = useFilesStore();
+    function onBranchChange(branch) {
+      files.selectedBranch = branch;
+      files.loadDirectory(files.currentDir);
+    }
+    function onNavigate(path) {
+      files.loadDirectory(path);
+    }
+    function onOpen(path, type2) {
+      if (type2 === "directory") {
+        files.loadDirectory(path);
+      } else {
+        ws.open({ kind: "file", path }, { preview: true });
+      }
+    }
+    function onThrowOpen(path) {
+      ws.open({ kind: "file", path }, { side: true });
+    }
+    onMounted(async () => {
+      files.loaded = true;
+      const branchBefore = files.selectedBranch;
+      await Promise.all([
+        files.loadDirectory(files.currentDir),
+        files.refreshBranches()
+      ]);
+      if (files.selectedBranch !== branchBefore) {
+        await files.loadDirectory(files.currentDir);
+      }
+    });
+    onActivated(() => {
+      void files.loadDirectory(files.currentDir);
+    });
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("div", _hoisted_1$8, [
+        createBaseVNode("div", _hoisted_2$7, [
+          createBaseVNode("div", _hoisted_3$7, [
+            createVNode(_sfc_main$b, {
+              branches: unref(files).branches,
+              "head-branch": unref(files).headBranch,
+              "selected-branch": unref(files).selectedBranch,
+              "root-label": unref(files).rootLabel,
+              "has-repo": unref(files).hasRepo,
+              onChange: onBranchChange
+            }, null, 8, ["branches", "head-branch", "selected-branch", "root-label", "has-repo"])
+          ]),
+          createBaseVNode("div", _hoisted_4$6, [
+            createVNode(FileBreadcrumb, {
+              "dir-path": unref(files).currentDir,
+              onNavigate
+            }, null, 8, ["dir-path"])
+          ])
+        ]),
+        createBaseVNode("div", _hoisted_5$5, [
+          unref(files).loading ? (openBlock(), createElementBlock("div", _hoisted_6$5, "Loading...")) : unref(files).error ? (openBlock(), createElementBlock("div", _hoisted_7$5, "Error: " + toDisplayString(unref(files).error), 1)) : unref(files).entries.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_8$5, "Empty directory")) : (openBlock(true), createElementBlock(Fragment, { key: 3 }, renderList(unref(files).entries, (entry) => {
+            return openBlock(), createBlock(FileRow, {
+              key: entry.path,
+              entry,
+              onOpen,
+              onThrowOpen
+            }, null, 8, ["entry"]);
+          }), 128))
+        ])
+      ]);
+    };
+  }
+});
 function passesFilter(t, filter) {
   if (filter === "all") return true;
   const s = (t.status || "").toLowerCase();
@@ -25807,6 +26280,341 @@ function countNonTerminalDescendants(taskId, byParent) {
   }
   return count;
 }
+const _hoisted_1$7 = {
+  key: 0,
+  class: "pv-loading"
+};
+const _hoisted_2$6 = {
+  key: 1,
+  class: "pv-error"
+};
+const _hoisted_3$6 = { class: "pv-head" };
+const _hoisted_4$5 = { class: "pv-head-row" };
+const _hoisted_5$4 = { class: "pv-title" };
+const _hoisted_6$4 = {
+  key: 0,
+  class: "pv-jira"
+};
+const _hoisted_7$4 = {
+  key: 1,
+  class: "pv-status"
+};
+const _hoisted_8$4 = {
+  key: 0,
+  class: "pv-slug"
+};
+const _hoisted_9$4 = { class: "pv-metrics" };
+const _hoisted_10$3 = { class: "pv-metric" };
+const _hoisted_11$3 = { class: "pv-metric-value" };
+const _hoisted_12$3 = { class: "pv-metric" };
+const _hoisted_13$3 = { class: "pv-metric-value" };
+const _hoisted_14$3 = { class: "pv-metric" };
+const _hoisted_15$3 = { class: "pv-metric-value" };
+const _hoisted_16$3 = { class: "pv-actions" };
+const _hoisted_17$3 = { class: "pv-btn pv-hide-closed-toggle" };
+const _hoisted_18$3 = ["checked"];
+const _hoisted_19$3 = {
+  key: 0,
+  class: "pv-docs"
+};
+const _hoisted_20$3 = { class: "pv-docs-grid" };
+const _hoisted_21$3 = ["data-open-file"];
+const _hoisted_22$3 = { class: "pv-doc-title" };
+const _hoisted_23$3 = {
+  key: 0,
+  class: "pv-doc-desc"
+};
+const _hoisted_24$2 = {
+  key: 1,
+  class: "pv-doc-meta"
+};
+const _hoisted_25$2 = ["data-open-file"];
+const _hoisted_26$2 = { class: "pv-doc-title" };
+const _hoisted_27$2 = {
+  key: 0,
+  class: "pv-doc-desc"
+};
+const _hoisted_28$2 = {
+  key: 1,
+  class: "pv-doc-meta"
+};
+const _hoisted_29$2 = {
+  key: 0,
+  class: "pv-docs-other"
+};
+const _hoisted_30$2 = { class: "pv-docs-grid" };
+const _hoisted_31$2 = ["data-open-file"];
+const _hoisted_32$2 = { class: "pv-doc-title" };
+const _hoisted_33$2 = {
+  key: 0,
+  class: "pv-doc-desc"
+};
+const _hoisted_34$1 = {
+  key: 1,
+  class: "pv-doc-meta"
+};
+const _hoisted_35$1 = {
+  key: 1,
+  class: "pv-section"
+};
+const _hoisted_36$1 = { class: "pv-trees" };
+const _hoisted_37$1 = {
+  key: 2,
+  class: "pv-section pv-closed"
+};
+const _hoisted_38$1 = { class: "pv-section-head" };
+const _hoisted_39$1 = { class: "pv-closed-list" };
+const _sfc_main$7 = /* @__PURE__ */ defineComponent({
+  __name: "ProjectView",
+  props: {
+    resource: {}
+  },
+  setup(__props) {
+    const props = __props;
+    const ws = useWorkspaceStore();
+    const projects = useProjectsStore();
+    const nt2 = useNewTaskStore();
+    const slug = computed(
+      () => props.resource.kind === "project" ? props.resource.slug : ""
+    );
+    const liveKey = computed(() => `project:${slug.value}`);
+    const { entry } = useResource(liveKey, {
+      topics: ["tasks"],
+      fetch: async () => {
+        if (props.resource.kind !== "project") return null;
+        const s = slug.value;
+        const r = await fetch(`/api/projects/${encodeURIComponent(s)}`);
+        return r.ok ? r.json() : null;
+      }
+    }, { keepAliveAware: true });
+    const summary = computed(() => {
+      var _a2;
+      const data = (_a2 = entry.value) == null ? void 0 : _a2.data;
+      return (data == null ? void 0 : data.ok) && data.summary ? data.summary : null;
+    });
+    const loadError = computed(() => {
+      var _a2;
+      return ((_a2 = entry.value) == null ? void 0 : _a2.error) ?? null;
+    });
+    const expanded = computed(() => projects.getExpansion(slug.value));
+    const hideClosed = computed(() => projects.getHideClosed(slug.value));
+    function toggleExpand(taskId) {
+      const exp = projects.getExpansion(slug.value);
+      exp[taskId] = !exp[taskId];
+    }
+    function toggleHideClosed() {
+      projects.setHideClosed(slug.value, !hideClosed.value);
+    }
+    const displayName = computed(
+      () => {
+        var _a2;
+        return ((_a2 = summary.value) == null ? void 0 : _a2.title) || (slug.value === "" ? "(Unassigned)" : slug.value);
+      }
+    );
+    const medClose = computed(() => {
+      var _a2, _b;
+      return fmtDaysHours(((_b = (_a2 = summary.value) == null ? void 0 : _a2.metrics) == null ? void 0 : _b.medianCloseTimeMs) || 0);
+    });
+    const medAge = computed(() => {
+      var _a2, _b;
+      return fmtDaysHours(((_b = (_a2 = summary.value) == null ? void 0 : _a2.metrics) == null ? void 0 : _b.medianActiveAgeMs) || 0);
+    });
+    const leavesCount = computed(() => {
+      var _a2, _b;
+      return ((_b = (_a2 = summary.value) == null ? void 0 : _a2.leaves) == null ? void 0 : _b.length) ?? 0;
+    });
+    const docs = computed(() => {
+      var _a2;
+      return ((_a2 = summary.value) == null ? void 0 : _a2.docs) ?? { primary: [], fdps: [], other: [] };
+    });
+    const hasDocs = computed(
+      () => docs.value.primary.length > 0 || docs.value.fdps.length > 0 || docs.value.other.length > 0
+    );
+    const familiesFiltered = computed(() => {
+      var _a2;
+      const fam = ((_a2 = summary.value) == null ? void 0 : _a2.families) ?? [];
+      return hideClosed.value ? fam.filter((t) => !(t.closed && t.closed.status)) : fam;
+    });
+    const familyFlat = computed(() => {
+      if (!familiesFiltered.value.length) return [];
+      const tree = buildTaskTree(familiesFiltered.value);
+      const exp = expanded.value;
+      const result = [];
+      const seen = {};
+      function walk(node, depth) {
+        if (seen[node.id] || depth > 32) return;
+        seen[node.id] = true;
+        const kids = tree.childrenOf[node.id] || [];
+        const isExpanded = !!exp[node.id];
+        result.push({ task: node, depth, hasChildren: kids.length > 0, isExpanded });
+        if (kids.length > 0 && isExpanded) {
+          for (const kid of kids) walk(kid, depth + 1);
+        }
+      }
+      for (const root of tree.roots) walk(root, 0);
+      return result;
+    });
+    const closedTasks = computed(
+      () => {
+        var _a2;
+        return hideClosed.value ? [] : ((_a2 = summary.value) == null ? void 0 : _a2.closedTasks) ?? [];
+      }
+    );
+    function openNewTask() {
+      nt2.open({ project: slug.value });
+    }
+    function openFile(path) {
+      ws.open({ kind: "file", path }, { preview: true });
+    }
+    function onDocClick(ev) {
+      const btn = ev.target.closest("[data-open-file]");
+      if (!btn) return;
+      ev.preventDefault();
+      const path = btn.getAttribute("data-open-file") ?? "";
+      if (path) openFile(path);
+    }
+    function docTitle(doc2) {
+      return doc2.title || doc2.filename || "(untitled)";
+    }
+    function docMeta(doc2) {
+      const parts = [];
+      if (doc2.doc_type) parts.push(doc2.doc_type);
+      if (doc2.last_updated) parts.push(doc2.last_updated);
+      return parts.join(" · ");
+    }
+    function openTask(taskId) {
+      ws.open({ kind: "envelope", taskId }, { preview: true });
+    }
+    watch(slug, () => {
+    });
+    return (_ctx, _cache) => {
+      return openBlock(), createElementBlock("div", {
+        class: "pv-root",
+        onClick: onDocClick
+      }, [
+        !summary.value && !loadError.value ? (openBlock(), createElementBlock("div", _hoisted_1$7, "Loading…")) : loadError.value ? (openBlock(), createElementBlock("div", _hoisted_2$6, [
+          createBaseVNode("span", null, "Error loading project: " + toDisplayString(loadError.value), 1)
+        ])) : summary.value ? (openBlock(), createElementBlock(Fragment, { key: 2 }, [
+          createBaseVNode("div", _hoisted_3$6, [
+            createBaseVNode("div", _hoisted_4$5, [
+              createBaseVNode("div", _hoisted_5$4, toDisplayString(displayName.value), 1),
+              summary.value.jira ? (openBlock(), createElementBlock("span", _hoisted_6$4, toDisplayString(summary.value.jira), 1)) : createCommentVNode("", true),
+              summary.value.status ? (openBlock(), createElementBlock("span", _hoisted_7$4, toDisplayString(summary.value.status), 1)) : createCommentVNode("", true)
+            ]),
+            summary.value.title && slug.value && slug.value !== "" ? (openBlock(), createElementBlock("div", _hoisted_8$4, toDisplayString(slug.value), 1)) : createCommentVNode("", true),
+            createBaseVNode("div", _hoisted_9$4, [
+              createBaseVNode("span", _hoisted_10$3, [
+                _cache[0] || (_cache[0] = createBaseVNode("span", { class: "pv-metric-label" }, "Median close time", -1)),
+                createBaseVNode("span", _hoisted_11$3, toDisplayString(medClose.value), 1)
+              ]),
+              createBaseVNode("span", _hoisted_12$3, [
+                _cache[1] || (_cache[1] = createBaseVNode("span", { class: "pv-metric-label" }, "Median active age", -1)),
+                createBaseVNode("span", _hoisted_13$3, toDisplayString(medAge.value), 1)
+              ]),
+              createBaseVNode("span", _hoisted_14$3, [
+                _cache[2] || (_cache[2] = createBaseVNode("span", { class: "pv-metric-label" }, "Active leaves", -1)),
+                createBaseVNode("span", _hoisted_15$3, toDisplayString(leavesCount.value), 1)
+              ])
+            ]),
+            createBaseVNode("div", _hoisted_16$3, [
+              slug.value && slug.value !== "" ? (openBlock(), createElementBlock("button", {
+                key: 0,
+                type: "button",
+                class: "pv-btn pv-btn-primary",
+                onClick: withModifiers(openNewTask, ["stop"])
+              }, "+ New task here")) : createCommentVNode("", true),
+              createBaseVNode("label", _hoisted_17$3, [
+                createBaseVNode("input", {
+                  type: "checkbox",
+                  checked: hideClosed.value,
+                  onChange: toggleHideClosed
+                }, null, 40, _hoisted_18$3),
+                _cache[3] || (_cache[3] = createBaseVNode("span", null, "Hide closed", -1))
+              ])
+            ])
+          ]),
+          hasDocs.value ? (openBlock(), createElementBlock("div", _hoisted_19$3, [
+            _cache[4] || (_cache[4] = createBaseVNode("div", { class: "pv-section-head" }, "Documents", -1)),
+            createBaseVNode("div", _hoisted_20$3, [
+              (openBlock(true), createElementBlock(Fragment, null, renderList(docs.value.primary, (doc2) => {
+                return openBlock(), createElementBlock("button", {
+                  key: doc2.path,
+                  type: "button",
+                  class: "pv-doc-card kind-primary",
+                  "data-open-file": doc2.path
+                }, [
+                  createBaseVNode("div", _hoisted_22$3, toDisplayString(docTitle(doc2)), 1),
+                  doc2.description ? (openBlock(), createElementBlock("div", _hoisted_23$3, toDisplayString(doc2.description.slice(0, 140)), 1)) : createCommentVNode("", true),
+                  docMeta(doc2) ? (openBlock(), createElementBlock("div", _hoisted_24$2, toDisplayString(docMeta(doc2)), 1)) : createCommentVNode("", true)
+                ], 8, _hoisted_21$3);
+              }), 128)),
+              (openBlock(true), createElementBlock(Fragment, null, renderList(docs.value.fdps, (doc2) => {
+                return openBlock(), createElementBlock("button", {
+                  key: doc2.path,
+                  type: "button",
+                  class: "pv-doc-card kind-fdp",
+                  "data-open-file": doc2.path
+                }, [
+                  createBaseVNode("div", _hoisted_26$2, toDisplayString(docTitle(doc2)), 1),
+                  doc2.description ? (openBlock(), createElementBlock("div", _hoisted_27$2, toDisplayString(doc2.description.slice(0, 140)), 1)) : createCommentVNode("", true),
+                  docMeta(doc2) ? (openBlock(), createElementBlock("div", _hoisted_28$2, toDisplayString(docMeta(doc2)), 1)) : createCommentVNode("", true)
+                ], 8, _hoisted_25$2);
+              }), 128))
+            ]),
+            docs.value.other.length ? (openBlock(), createElementBlock("details", _hoisted_29$2, [
+              createBaseVNode("summary", null, "Other docs (" + toDisplayString(docs.value.other.length) + ")", 1),
+              createBaseVNode("div", _hoisted_30$2, [
+                (openBlock(true), createElementBlock(Fragment, null, renderList(docs.value.other, (doc2) => {
+                  return openBlock(), createElementBlock("button", {
+                    key: doc2.path,
+                    type: "button",
+                    class: "pv-doc-card kind-other",
+                    "data-open-file": doc2.path
+                  }, [
+                    createBaseVNode("div", _hoisted_32$2, toDisplayString(docTitle(doc2)), 1),
+                    doc2.description ? (openBlock(), createElementBlock("div", _hoisted_33$2, toDisplayString(doc2.description.slice(0, 140)), 1)) : createCommentVNode("", true),
+                    docMeta(doc2) ? (openBlock(), createElementBlock("div", _hoisted_34$1, toDisplayString(docMeta(doc2)), 1)) : createCommentVNode("", true)
+                  ], 8, _hoisted_31$2);
+                }), 128))
+              ])
+            ])) : createCommentVNode("", true)
+          ])) : createCommentVNode("", true),
+          familyFlat.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_35$1, [
+            _cache[5] || (_cache[5] = createBaseVNode("div", { class: "pv-section-head" }, "Family trees", -1)),
+            createBaseVNode("div", _hoisted_36$1, [
+              (openBlock(true), createElementBlock(Fragment, null, renderList(familyFlat.value, (flatRow) => {
+                return openBlock(), createBlock(_sfc_main$r, {
+                  key: flatRow.task.id,
+                  task: flatRow.task,
+                  depth: flatRow.depth,
+                  marker: flatRow.depth === 0 ? "●" : "└",
+                  hasChildren: flatRow.hasChildren,
+                  isExpanded: flatRow.isExpanded,
+                  onOpen: openTask,
+                  onToggle: toggleExpand
+                }, null, 8, ["task", "depth", "marker", "hasChildren", "isExpanded"]);
+              }), 128))
+            ])
+          ])) : createCommentVNode("", true),
+          closedTasks.value.length > 0 ? (openBlock(), createElementBlock("details", _hoisted_37$1, [
+            createBaseVNode("summary", _hoisted_38$1, "Closed (" + toDisplayString(closedTasks.value.length) + ")", 1),
+            createBaseVNode("div", _hoisted_39$1, [
+              (openBlock(true), createElementBlock(Fragment, null, renderList(closedTasks.value, (t) => {
+                return openBlock(), createBlock(_sfc_main$r, {
+                  key: t.id,
+                  task: t,
+                  depth: 0,
+                  onOpen: openTask
+                }, null, 8, ["task"]);
+              }), 128))
+            ])
+          ])) : createCommentVNode("", true)
+        ], 64)) : createCommentVNode("", true)
+      ]);
+    };
+  }
+});
+const ProjectView = /* @__PURE__ */ _export_sfc(_sfc_main$7, [["__scopeId", "data-v-f580ba3f"]]);
 function createBulkBar(tasksTreeEl, getBulkSelected, getMultiSelectActive, setMultiSelectActive, clearSelection, rerenderPicker, fetchTasks) {
   const bar = document.createElement("div");
   bar.className = "tasks-bulk-bar";
@@ -25893,57 +26701,57 @@ function createBulkBar(tasksTreeEl, getBulkSelected, getMultiSelectActive, setMu
   }
   return bar;
 }
-const _hoisted_1$b = {
+const _hoisted_1$6 = {
   key: 0,
   class: "tasks-loading"
 };
-const _hoisted_2$a = {
+const _hoisted_2$5 = {
   key: 1,
   class: "tasks-tree-empty"
 };
-const _hoisted_3$9 = ["data-group-id", "data-project-key"];
-const _hoisted_4$7 = ["onClick"];
-const _hoisted_5$6 = { class: "tasks-current-group-name" };
-const _hoisted_6$5 = { class: "tasks-current-group-count" };
-const _hoisted_7$5 = {
+const _hoisted_3$5 = ["data-group-id", "data-project-key"];
+const _hoisted_4$4 = ["onClick"];
+const _hoisted_5$3 = { class: "tasks-current-group-name" };
+const _hoisted_6$3 = { class: "tasks-current-group-count" };
+const _hoisted_7$3 = {
   key: 0,
   class: "tasks-current-group-body"
 };
-const _hoisted_8$5 = {
+const _hoisted_8$3 = {
   key: 0,
   class: "tasks-loading"
 };
-const _hoisted_9$4 = {
+const _hoisted_9$3 = {
   key: 1,
   class: "tasks-current-empty"
 };
-const _hoisted_10$3 = {
+const _hoisted_10$2 = {
   key: 2,
   class: "tasks-projects-grid"
 };
-const _hoisted_11$3 = ["data-project-slug", "onClick", "onKeydown"];
-const _hoisted_12$3 = { class: "tasks-project-card-head" };
-const _hoisted_13$3 = { class: "tasks-project-card-name" };
-const _hoisted_14$3 = {
+const _hoisted_11$2 = ["data-project-slug", "onClick", "onKeydown"];
+const _hoisted_12$2 = { class: "tasks-project-card-head" };
+const _hoisted_13$2 = { class: "tasks-project-card-name" };
+const _hoisted_14$2 = {
   key: 0,
   class: "tasks-project-card-jira"
 };
-const _hoisted_15$3 = {
+const _hoisted_15$2 = {
   key: 1,
   class: "tasks-project-card-status"
 };
-const _hoisted_16$3 = {
+const _hoisted_16$2 = {
   key: 0,
   class: "tasks-project-card-slug"
 };
-const _hoisted_17$3 = { class: "tasks-project-card-counts" };
-const _hoisted_18$3 = { class: "count count-active" };
-const _hoisted_19$3 = { class: "count count-done" };
-const _hoisted_20$3 = { class: "count count-stuck" };
-const _hoisted_21$3 = { class: "count count-closed" };
-const _hoisted_22$3 = { class: "tasks-project-card-foot" };
-const _hoisted_23$3 = { class: "tasks-project-card-touched" };
-const _sfc_main$c = /* @__PURE__ */ defineComponent({
+const _hoisted_17$2 = { class: "tasks-project-card-counts" };
+const _hoisted_18$2 = { class: "count count-active" };
+const _hoisted_19$2 = { class: "count count-done" };
+const _hoisted_20$2 = { class: "count count-stuck" };
+const _hoisted_21$2 = { class: "count count-closed" };
+const _hoisted_22$2 = { class: "tasks-project-card-foot" };
+const _hoisted_23$2 = { class: "tasks-project-card-touched" };
+const _sfc_main$6 = /* @__PURE__ */ defineComponent({
   __name: "TaskPickerTree",
   setup(__props) {
     const tasksStore = useTasksStore();
@@ -25952,7 +26760,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
     const attentionStore = useAttentionStore();
     const treeEl = /* @__PURE__ */ ref(null);
     const pickerGroup = computed(() => {
-      const key = refKey({ kind: "legacy", page: "tasks" });
+      const key = refKey({ kind: "tasks" });
       const idx = ws.tabs.findIndex((t) => refKey(t) === key);
       return idx >= 0 ? ws.tabGroup(idx) : 0;
     });
@@ -26110,7 +26918,7 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
         class: normalizeClass(["tasks-tree", { "is-multiselect-active": unref(tasksStore).multiSelectActive }])
       }, [
         unref(tasksStore).view === "all" ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-          !unref(tasksStore).loaded ? (openBlock(), createElementBlock("div", _hoisted_1$b, "Loading…")) : groups.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_2$a, "No tasks match this filter.")) : (openBlock(true), createElementBlock(Fragment, { key: 2 }, renderList(groups.value, (group) => {
+          !unref(tasksStore).loaded ? (openBlock(), createElementBlock("div", _hoisted_1$6, "Loading…")) : groups.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_2$5, "No tasks match this filter.")) : (openBlock(true), createElementBlock(Fragment, { key: 2 }, renderList(groups.value, (group) => {
             return openBlock(), createElementBlock("div", {
               key: group.key,
               class: normalizeClass(["tasks-current-group", { "is-collapsed": group.isCollapsed }]),
@@ -26122,12 +26930,12 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 onClick: ($event) => toggleGroup(group.key)
               }, [
                 _cache[0] || (_cache[0] = createBaseVNode("span", { class: "tasks-current-group-chevron" }, null, -1)),
-                createBaseVNode("span", _hoisted_5$6, toDisplayString(group.displayName), 1),
-                createBaseVNode("span", _hoisted_6$5, toDisplayString(group.rows.length), 1)
-              ], 8, _hoisted_4$7),
-              !group.isCollapsed ? (openBlock(), createElementBlock("div", _hoisted_7$5, [
+                createBaseVNode("span", _hoisted_5$3, toDisplayString(group.displayName), 1),
+                createBaseVNode("span", _hoisted_6$3, toDisplayString(group.rows.length), 1)
+              ], 8, _hoisted_4$4),
+              !group.isCollapsed ? (openBlock(), createElementBlock("div", _hoisted_7$3, [
                 (openBlock(true), createElementBlock(Fragment, null, renderList(group.rows, (flatRow) => {
-                  return openBlock(), createBlock(_sfc_main$s, {
+                  return openBlock(), createBlock(_sfc_main$r, {
                     key: flatRow.task.id,
                     task: flatRow.task,
                     depth: flatRow.depth,
@@ -26144,14 +26952,14 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                   }, null, 8, ["task", "depth", "marker", "has-children", "is-expanded", "selectable", "checked", "default-status"]);
                 }), 128))
               ])) : createCommentVNode("", true)
-            ], 10, _hoisted_3$9);
+            ], 10, _hoisted_3$5);
           }), 128))
         ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
-          !unref(projectsStore).listLoaded ? (openBlock(), createElementBlock("div", _hoisted_8$5, "Loading projects…")) : projectCards.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_9$4, [..._cache[1] || (_cache[1] = [
+          !unref(projectsStore).listLoaded ? (openBlock(), createElementBlock("div", _hoisted_8$3, "Loading projects…")) : projectCards.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_9$3, [..._cache[1] || (_cache[1] = [
             createTextVNode(" No projects yet. Tag a task with ", -1),
             createBaseVNode("code", null, "project: <slug>", -1),
             createTextVNode(". ", -1)
-          ])])) : (openBlock(), createElementBlock("div", _hoisted_10$3, [
+          ])])) : (openBlock(), createElementBlock("div", _hoisted_10$2, [
             (openBlock(true), createElementBlock(Fragment, null, renderList(projectCards.value, (card) => {
               var _a2, _b, _c, _d;
               return openBlock(), createElementBlock("div", {
@@ -26163,22 +26971,22 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
                 onClick: ($event) => openProject(card.slug),
                 onKeydown: withKeys(withModifiers(($event) => openProject(card.slug), ["prevent"]), ["enter"])
               }, [
-                createBaseVNode("div", _hoisted_12$3, [
-                  createBaseVNode("div", _hoisted_13$3, toDisplayString(card.title || card.slug || "(Unassigned)"), 1),
-                  card.jira ? (openBlock(), createElementBlock("span", _hoisted_14$3, toDisplayString(card.jira), 1)) : createCommentVNode("", true),
-                  card.status ? (openBlock(), createElementBlock("span", _hoisted_15$3, toDisplayString(card.status), 1)) : createCommentVNode("", true)
+                createBaseVNode("div", _hoisted_12$2, [
+                  createBaseVNode("div", _hoisted_13$2, toDisplayString(card.title || card.slug || "(Unassigned)"), 1),
+                  card.jira ? (openBlock(), createElementBlock("span", _hoisted_14$2, toDisplayString(card.jira), 1)) : createCommentVNode("", true),
+                  card.status ? (openBlock(), createElementBlock("span", _hoisted_15$2, toDisplayString(card.status), 1)) : createCommentVNode("", true)
                 ]),
-                card.slug && card.title ? (openBlock(), createElementBlock("div", _hoisted_16$3, toDisplayString(card.slug), 1)) : createCommentVNode("", true),
-                createBaseVNode("div", _hoisted_17$3, [
-                  createBaseVNode("span", _hoisted_18$3, toDisplayString(((_a2 = card.counts) == null ? void 0 : _a2.active) ?? 0) + " active", 1),
-                  createBaseVNode("span", _hoisted_19$3, toDisplayString(((_b = card.counts) == null ? void 0 : _b.doneNotClosed) ?? 0) + " done", 1),
-                  createBaseVNode("span", _hoisted_20$3, toDisplayString(((_c = card.counts) == null ? void 0 : _c.stuck) ?? 0) + " stuck", 1),
-                  createBaseVNode("span", _hoisted_21$3, toDisplayString(((_d = card.counts) == null ? void 0 : _d.closed) ?? 0) + " closed", 1)
+                card.slug && card.title ? (openBlock(), createElementBlock("div", _hoisted_16$2, toDisplayString(card.slug), 1)) : createCommentVNode("", true),
+                createBaseVNode("div", _hoisted_17$2, [
+                  createBaseVNode("span", _hoisted_18$2, toDisplayString(((_a2 = card.counts) == null ? void 0 : _a2.active) ?? 0) + " active", 1),
+                  createBaseVNode("span", _hoisted_19$2, toDisplayString(((_b = card.counts) == null ? void 0 : _b.doneNotClosed) ?? 0) + " done", 1),
+                  createBaseVNode("span", _hoisted_20$2, toDisplayString(((_c = card.counts) == null ? void 0 : _c.stuck) ?? 0) + " stuck", 1),
+                  createBaseVNode("span", _hoisted_21$2, toDisplayString(((_d = card.counts) == null ? void 0 : _d.closed) ?? 0) + " closed", 1)
                 ]),
-                createBaseVNode("div", _hoisted_22$3, [
-                  createBaseVNode("span", _hoisted_23$3, toDisplayString(card.lastTouched ? unref(timeAgo)(card.lastTouched) : "no activity"), 1)
+                createBaseVNode("div", _hoisted_22$2, [
+                  createBaseVNode("span", _hoisted_23$2, toDisplayString(card.lastTouched ? unref(timeAgo)(card.lastTouched) : "no activity"), 1)
                 ])
-              ], 40, _hoisted_11$3);
+              ], 40, _hoisted_11$2);
             }), 128))
           ]))
         ], 64))
@@ -26186,44 +26994,60 @@ const _sfc_main$c = /* @__PURE__ */ defineComponent({
     };
   }
 });
-const _hoisted_1$a = {
+const _hoisted_1$5 = {
   id: "tasks-panel",
   class: "tasks-panel"
 };
-const _hoisted_2$9 = {
+const _hoisted_2$4 = {
   class: "tasks-view-tabs",
   id: "tasks-view-tabs",
   role: "tablist",
   "aria-label": "Open panel view"
 };
-const _hoisted_3$8 = ["aria-selected"];
-const _hoisted_4$6 = ["aria-selected"];
-const _hoisted_5$5 = ["aria-selected"];
-const _hoisted_6$4 = {
+const _hoisted_3$4 = ["aria-selected"];
+const _hoisted_4$3 = ["aria-selected"];
+const _hoisted_5$2 = ["aria-selected"];
+const _hoisted_6$2 = {
   key: 0,
   class: "tasks-toolbar"
 };
-const _hoisted_7$4 = {
+const _hoisted_7$2 = {
   class: "tasks-filter-chips",
   id: "tasks-filter-chips",
   role: "tablist",
   "aria-label": "Filter tasks by status"
 };
-const _hoisted_8$4 = { class: "tasks-toolbar-right" };
-const _hoisted_9$3 = {
+const _hoisted_8$2 = { class: "tasks-toolbar-right" };
+const _hoisted_9$2 = {
   class: "tasks-sidebar",
   id: "tasks-sidebar"
 };
-const _sfc_main$b = /* @__PURE__ */ defineComponent({
+const _sfc_main$5 = /* @__PURE__ */ defineComponent({
   __name: "TasksPage",
   setup(__props) {
     const tasksStore = useTasksStore();
     const projectsStore = useProjectsStore();
     const attentionStore = useAttentionStore();
-    const live = useLiveStore();
     const nt2 = useNewTaskStore();
     const ws = useWorkspaceStore();
-    let unwatchLive = null;
+    const { entry: tasksListEntry } = useResource("tasks:list", tasksListSpec, { keepAliveAware: true });
+    useResource("attention", {
+      topics: ["attention", "tasks"],
+      fetch: () => attentionStore.fetch().then(() => attentionStore.tiers)
+    }, { keepAliveAware: true });
+    watch(
+      () => {
+        var _a2;
+        return (_a2 = tasksListEntry.value) == null ? void 0 : _a2.data;
+      },
+      (data) => {
+        if (Array.isArray(data)) {
+          tasksStore.cache = data;
+          tasksStore.loaded = true;
+        }
+      },
+      { immediate: true }
+    );
     function setView(v2) {
       tasksStore.view = v2;
       if (v2 === "projects") projectsStore.loadList();
@@ -26267,44 +27091,19 @@ const _sfc_main$b = /* @__PURE__ */ defineComponent({
       }
       attentionStore.fetch();
     }
-    onMounted(() => {
-      live.bind("tasks:list", tasksListSpec);
-      unwatchLive = watch(
-        () => {
-          var _a2;
-          return (_a2 = live.entry("tasks:list")) == null ? void 0 : _a2.data;
-        },
-        (data) => {
-          if (Array.isArray(data)) {
-            tasksStore.cache = data;
-            tasksStore.loaded = true;
-          }
-        },
-        { immediate: true }
-      );
-      live.bind("attention", {
-        topics: ["attention", "tasks"],
-        fetch: () => attentionStore.fetch().then(() => attentionStore.tiers)
+    if (!tasksStore.loaded) {
+      tasksListSpec.fetch().then((data) => {
+        if (Array.isArray(data)) {
+          tasksStore.cache = data;
+          tasksStore.loaded = true;
+        }
+      }).catch(() => {
       });
-      if (!tasksStore.loaded) {
-        tasksListSpec.fetch().then((data) => {
-          if (Array.isArray(data)) {
-            tasksStore.cache = data;
-            tasksStore.loaded = true;
-          }
-        }).catch(() => {
-        });
-      }
-      if (tasksStore.view === "projects") projectsStore.loadList();
-    });
-    onBeforeUnmount(() => {
-      live.unbind("tasks:list");
-      live.unbind("attention");
-      unwatchLive == null ? void 0 : unwatchLive();
-    });
+    }
+    if (tasksStore.view === "projects") projectsStore.loadList();
     return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$a, [
-        createBaseVNode("div", _hoisted_2$9, [
+      return openBlock(), createElementBlock("div", _hoisted_1$5, [
+        createBaseVNode("div", _hoisted_2$4, [
           createBaseVNode("button", {
             type: "button",
             class: normalizeClass(["tasks-view-tab", { "is-active": unref(tasksStore).view === "projects" }]),
@@ -26312,7 +27111,7 @@ const _sfc_main$b = /* @__PURE__ */ defineComponent({
             role: "tab",
             "aria-selected": unref(tasksStore).view === "projects" ? "true" : "false",
             onClick: _cache[0] || (_cache[0] = ($event) => setView("projects"))
-          }, "Projects", 10, _hoisted_3$8),
+          }, "Projects", 10, _hoisted_3$4),
           createBaseVNode("button", {
             type: "button",
             class: normalizeClass(["tasks-view-tab", { "is-active": unref(tasksStore).view === "all" }]),
@@ -26320,7 +27119,7 @@ const _sfc_main$b = /* @__PURE__ */ defineComponent({
             role: "tab",
             "aria-selected": unref(tasksStore).view === "all" ? "true" : "false",
             onClick: _cache[1] || (_cache[1] = ($event) => setView("all"))
-          }, "Tasks", 10, _hoisted_4$6),
+          }, "Tasks", 10, _hoisted_4$3),
           createBaseVNode("button", {
             type: "button",
             class: normalizeClass(["tasks-view-tab", { "is-active": unref(tasksStore).view === "chats" }]),
@@ -26328,10 +27127,10 @@ const _sfc_main$b = /* @__PURE__ */ defineComponent({
             role: "tab",
             "aria-selected": unref(tasksStore).view === "chats" ? "true" : "false",
             onClick: _cache[2] || (_cache[2] = ($event) => setView("chats"))
-          }, "Chats", 10, _hoisted_5$5)
+          }, "Chats", 10, _hoisted_5$2)
         ]),
-        unref(tasksStore).view !== "chats" ? (openBlock(), createElementBlock("div", _hoisted_6$4, [
-          createBaseVNode("div", _hoisted_7$4, [
+        unref(tasksStore).view !== "chats" ? (openBlock(), createElementBlock("div", _hoisted_6$2, [
+          createBaseVNode("div", _hoisted_7$2, [
             createBaseVNode("button", {
               type: "button",
               class: normalizeClass(["tasks-filter-chip", { "is-active": unref(tasksStore).filter === "all" }]),
@@ -26363,7 +27162,7 @@ const _sfc_main$b = /* @__PURE__ */ defineComponent({
               onClick: _cache[7] || (_cache[7] = ($event) => unref(tasksStore).filter = "failed")
             }, "Failed", 2)
           ]),
-          createBaseVNode("div", _hoisted_8$4, [
+          createBaseVNode("div", _hoisted_8$2, [
             createBaseVNode("button", {
               id: "tasks-new-btn",
               class: "tasks-toolbar-btn",
@@ -26381,8 +27180,8 @@ const _sfc_main$b = /* @__PURE__ */ defineComponent({
             }, "↻")
           ])
         ])) : createCommentVNode("", true),
-        createBaseVNode("div", _hoisted_9$3, [
-          unref(tasksStore).view !== "chats" ? (openBlock(), createBlock(_sfc_main$c, { key: 0 })) : (openBlock(), createBlock(_sfc_main$w, {
+        createBaseVNode("div", _hoisted_9$2, [
+          unref(tasksStore).view !== "chats" ? (openBlock(), createBlock(_sfc_main$6, { key: 0 })) : (openBlock(), createBlock(_sfc_main$v, {
             key: 1,
             "active-chat-id": "",
             onOpen: onChatOpen,
@@ -26395,696 +27194,14 @@ const _sfc_main$b = /* @__PURE__ */ defineComponent({
     };
   }
 });
-function load(key, fallback) {
-  try {
-    const v2 = localStorage.getItem("files." + key);
-    if (v2 === null) return fallback;
-    return JSON.parse(v2);
-  } catch {
-    return fallback;
-  }
-}
-function save(key, value) {
-  try {
-    localStorage.setItem("files." + key, JSON.stringify(value));
-  } catch {
-  }
-}
-const useFilesStore = /* @__PURE__ */ defineStore("files", () => {
-  const currentDir = /* @__PURE__ */ ref(load("currentDir", "."));
-  const selectedBranch = /* @__PURE__ */ ref(load("selectedBranch", ""));
-  const loaded = /* @__PURE__ */ ref(false);
-  watch(currentDir, (v2) => save("currentDir", v2));
-  watch(selectedBranch, (v2) => save("selectedBranch", v2));
-  const entries = /* @__PURE__ */ ref([]);
-  const loading = /* @__PURE__ */ ref(false);
-  const error = /* @__PURE__ */ ref(null);
-  const branches = /* @__PURE__ */ ref([]);
-  const headBranch = /* @__PURE__ */ ref("");
-  const activeRepoRoot = /* @__PURE__ */ ref(".");
-  const rootLabel = /* @__PURE__ */ ref("");
-  const hasRepo = /* @__PURE__ */ ref(false);
-  async function loadDirectory(dirPath) {
-    currentDir.value = dirPath || ".";
-    loading.value = true;
-    error.value = null;
-    entries.value = [];
-    try {
-      let url = "/api/files/list?path=" + encodeURIComponent(currentDir.value);
-      if (selectedBranch.value) url += "&branch=" + encodeURIComponent(selectedBranch.value);
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error || "failed");
-      if (data.root && data.root !== activeRepoRoot.value) {
-        activeRepoRoot.value = data.root;
-        selectedBranch.value = "";
-      }
-      hasRepo.value = !!data.hasRepo;
-      headBranch.value = data.current || "";
-      entries.value = data.entries;
-    } catch (err) {
-      error.value = String(err instanceof Error ? err.message : err);
-    } finally {
-      loading.value = false;
-    }
-  }
-  async function refreshBranches() {
-    try {
-      const res = await fetch(
-        "/api/git/branches?path=" + encodeURIComponent(currentDir.value || ".")
-      );
-      const data = await res.json();
-      if (!data.ok) {
-        hasRepo.value = false;
-        branches.value = [];
-        selectedBranch.value = "";
-        headBranch.value = "";
-        return;
-      }
-      const hasR = data.hasRepo !== false && (data.branches || []).length > 0;
-      hasRepo.value = hasR;
-      if (hasR) {
-        if (data.root) activeRepoRoot.value = data.root;
-        if (data.rootLabel) rootLabel.value = data.rootLabel;
-        headBranch.value = data.current || "";
-        branches.value = data.branches || [];
-        if (!selectedBranch.value) selectedBranch.value = headBranch.value;
-      } else {
-        branches.value = [];
-        selectedBranch.value = "";
-        headBranch.value = "";
-      }
-    } catch {
-      hasRepo.value = false;
-      branches.value = [];
-    }
-  }
-  return {
-    currentDir,
-    selectedBranch,
-    loaded,
-    entries,
-    loading,
-    error,
-    branches,
-    headBranch,
-    activeRepoRoot,
-    rootLabel,
-    hasRepo,
-    loadDirectory,
-    refreshBranches
-  };
-});
-const _hoisted_1$9 = ["title", "hidden", "value"];
-const _hoisted_2$8 = ["value"];
-const _hoisted_3$7 = ["value"];
-const _sfc_main$a = /* @__PURE__ */ defineComponent({
-  __name: "FileBranchSelect",
-  props: {
-    branches: {},
-    headBranch: {},
-    selectedBranch: {},
-    rootLabel: {},
-    hasRepo: { type: Boolean }
-  },
-  emits: ["change"],
-  setup(__props) {
-    return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("select", {
-        id: "files-branch-select",
-        class: "files-branch-select",
-        title: __props.rootLabel ? "Repo: " + __props.rootLabel : "Branch",
-        hidden: !__props.hasRepo,
-        value: __props.selectedBranch,
-        onChange: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("change", $event.target.value))
-      }, [
-        __props.selectedBranch && !__props.branches.includes(__props.selectedBranch) ? (openBlock(), createElementBlock("option", {
-          key: 0,
-          value: __props.selectedBranch
-        }, toDisplayString(__props.selectedBranch), 9, _hoisted_2$8)) : createCommentVNode("", true),
-        (openBlock(true), createElementBlock(Fragment, null, renderList(__props.branches, (b2) => {
-          return openBlock(), createElementBlock("option", {
-            key: b2,
-            value: b2
-          }, toDisplayString(b2 === __props.headBranch ? b2 + " (current)" : b2), 9, _hoisted_3$7);
-        }), 128))
-      ], 40, _hoisted_1$9);
-    };
-  }
-});
-const _hoisted_1$8 = {
-  id: "files-breadcrumb",
-  class: "files-breadcrumb"
-};
-const _hoisted_2$7 = ["onClick"];
-const _sfc_main$9 = /* @__PURE__ */ defineComponent({
-  __name: "FileBreadcrumb",
-  props: {
-    dirPath: {}
-  },
-  emits: ["navigate"],
-  setup(__props) {
-    function segments(dirPath) {
-      if (!dirPath || dirPath === ".") return [];
-      return dirPath.split("/").map((label, i, parts) => ({
-        label,
-        path: parts.slice(0, i + 1).join("/")
-      }));
-    }
-    return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$8, [
-        createBaseVNode("button", {
-          type: "button",
-          class: "files-crumb-btn",
-          onClick: _cache[0] || (_cache[0] = ($event) => _ctx.$emit("navigate", "."))
-        }, "~"),
-        (openBlock(true), createElementBlock(Fragment, null, renderList(segments(__props.dirPath), (seg) => {
-          return openBlock(), createElementBlock(Fragment, {
-            key: seg.path
-          }, [
-            _cache[1] || (_cache[1] = createBaseVNode("span", { class: "files-crumb-sep" }, " / ", -1)),
-            createBaseVNode("button", {
-              type: "button",
-              class: "files-crumb-btn",
-              onClick: ($event) => _ctx.$emit("navigate", seg.path)
-            }, toDisplayString(seg.label), 9, _hoisted_2$7)
-          ], 64);
-        }), 128))
-      ]);
-    };
-  }
-});
-const FileBreadcrumb = /* @__PURE__ */ _export_sfc(_sfc_main$9, [["__scopeId", "data-v-a95e6a0f"]]);
-const _hoisted_1$7 = ["data-path", "data-type", "draggable"];
-const _hoisted_2$6 = { class: "files-item-icon" };
-const _hoisted_3$6 = ["title"];
-const _hoisted_4$5 = {
-  key: 0,
-  class: "files-item-right"
-};
-const _hoisted_5$4 = {
-  key: 0,
-  class: "files-item-size"
-};
-const _sfc_main$8 = /* @__PURE__ */ defineComponent({
-  __name: "FileRow",
-  props: {
-    entry: {}
-  },
-  emits: ["open", "throw-open"],
-  setup(__props, { emit: __emit }) {
-    const props = __props;
-    const emit2 = __emit;
-    function onDragStart(ev) {
-      if (!ev.dataTransfer) return;
-      const ref2 = JSON.stringify({ kind: "file", path: props.entry.path });
-      ev.dataTransfer.setData("application/x-caravel-ref", ref2);
-      ev.dataTransfer.setData("text/plain", props.entry.path);
-      ev.dataTransfer.effectAllowed = "copy";
-    }
-    return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("button", {
-        type: "button",
-        class: "files-item",
-        "data-path": __props.entry.path,
-        "data-type": __props.entry.type,
-        draggable: __props.entry.type === "file" ? true : void 0,
-        onClick: _cache[1] || (_cache[1] = ($event) => emit2("open", __props.entry.path, __props.entry.type)),
-        onDragstart: onDragStart
-      }, [
-        createBaseVNode("span", _hoisted_2$6, toDisplayString(unref(fileIcon)(__props.entry)), 1),
-        createBaseVNode("span", {
-          class: "files-item-name",
-          title: __props.entry.isSymlink ? "symlink" : void 0
-        }, toDisplayString(__props.entry.name) + toDisplayString(__props.entry.isSymlink ? " ↗" : ""), 9, _hoisted_3$6),
-        __props.entry.type === "file" ? (openBlock(), createElementBlock("span", _hoisted_4$5, [
-          __props.entry.size != null ? (openBlock(), createElementBlock("span", _hoisted_5$4, toDisplayString(unref(fmtSize)(__props.entry.size)), 1)) : createCommentVNode("", true),
-          createBaseVNode("button", {
-            type: "button",
-            class: "files-throw-btn",
-            title: "Open in other group",
-            onClick: _cache[0] || (_cache[0] = withModifiers(($event) => emit2("throw-open", __props.entry.path), ["stop"]))
-          }, "⇥")
-        ])) : createCommentVNode("", true)
-      ], 40, _hoisted_1$7);
-    };
-  }
-});
-const FileRow = /* @__PURE__ */ _export_sfc(_sfc_main$8, [["__scopeId", "data-v-da0642f8"]]);
-const _hoisted_1$6 = {
-  id: "files-panel",
-  class: "files-panel"
-};
-const _hoisted_2$5 = { class: "files-toolbar" };
-const _hoisted_3$5 = { class: "files-toolbar-row files-toolbar-row-branch" };
-const _hoisted_4$4 = { class: "files-toolbar-row files-toolbar-row-crumb" };
-const _hoisted_5$3 = {
-  class: "files-list",
-  id: "files-list"
-};
-const _hoisted_6$3 = {
-  key: 0,
-  class: "files-loading"
-};
-const _hoisted_7$3 = {
-  key: 1,
-  class: "files-loading"
-};
-const _hoisted_8$3 = {
-  key: 2,
-  class: "files-loading"
-};
-const _sfc_main$7 = /* @__PURE__ */ defineComponent({
-  __name: "FilesPage",
-  setup(__props) {
-    const ws = useWorkspaceStore();
-    const files = useFilesStore();
-    function onBranchChange(branch) {
-      files.selectedBranch = branch;
-      files.loadDirectory(files.currentDir);
-    }
-    function onNavigate(path) {
-      files.loadDirectory(path);
-    }
-    function onOpen(path, type2) {
-      if (type2 === "directory") {
-        files.loadDirectory(path);
-      } else {
-        ws.open({ kind: "file", path }, { preview: true });
-      }
-    }
-    function onThrowOpen(path) {
-      ws.open({ kind: "file", path }, { side: true });
-    }
-    onMounted(async () => {
-      files.loaded = true;
-      const branchBefore = files.selectedBranch;
-      await Promise.all([
-        files.loadDirectory(files.currentDir),
-        files.refreshBranches()
-      ]);
-      if (files.selectedBranch !== branchBefore) {
-        await files.loadDirectory(files.currentDir);
-      }
-    });
-    return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", _hoisted_1$6, [
-        createBaseVNode("div", _hoisted_2$5, [
-          createBaseVNode("div", _hoisted_3$5, [
-            createVNode(_sfc_main$a, {
-              branches: unref(files).branches,
-              "head-branch": unref(files).headBranch,
-              "selected-branch": unref(files).selectedBranch,
-              "root-label": unref(files).rootLabel,
-              "has-repo": unref(files).hasRepo,
-              onChange: onBranchChange
-            }, null, 8, ["branches", "head-branch", "selected-branch", "root-label", "has-repo"])
-          ]),
-          createBaseVNode("div", _hoisted_4$4, [
-            createVNode(FileBreadcrumb, {
-              "dir-path": unref(files).currentDir,
-              onNavigate
-            }, null, 8, ["dir-path"])
-          ])
-        ]),
-        createBaseVNode("div", _hoisted_5$3, [
-          unref(files).loading ? (openBlock(), createElementBlock("div", _hoisted_6$3, "Loading...")) : unref(files).error ? (openBlock(), createElementBlock("div", _hoisted_7$3, "Error: " + toDisplayString(unref(files).error), 1)) : unref(files).entries.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_8$3, "Empty directory")) : (openBlock(true), createElementBlock(Fragment, { key: 3 }, renderList(unref(files).entries, (entry) => {
-            return openBlock(), createBlock(FileRow, {
-              key: entry.path,
-              entry,
-              onOpen,
-              onThrowOpen
-            }, null, 8, ["entry"]);
-          }), 128))
-        ])
-      ]);
-    };
-  }
-});
-const _sfc_main$6 = /* @__PURE__ */ defineComponent({
-  __name: "LegacyPageView",
-  props: {
-    resource: {}
-  },
-  setup(__props) {
-    const props = __props;
-    const tasksStore = useTasksStore();
-    watch(
-      () => props.resource,
-      (r) => {
-        if (r.kind === "legacy" && r.page === "chat") {
-          tasksStore.view = "chats";
-        }
-      },
-      { immediate: true }
-    );
-    return (_ctx, _cache) => {
-      return __props.resource.kind === "legacy" && (__props.resource.page === "tasks" || __props.resource.page === "chat") ? (openBlock(), createBlock(_sfc_main$b, { key: 0 })) : __props.resource.kind === "legacy" && __props.resource.page === "files" ? (openBlock(), createBlock(_sfc_main$7, { key: 1 })) : createCommentVNode("", true);
-    };
-  }
-});
-const _hoisted_1$5 = {
-  key: 0,
-  class: "pv-loading"
-};
-const _hoisted_2$4 = {
-  key: 1,
-  class: "pv-error"
-};
-const _hoisted_3$4 = { class: "pv-head" };
-const _hoisted_4$3 = { class: "pv-head-row" };
-const _hoisted_5$2 = { class: "pv-title" };
-const _hoisted_6$2 = {
-  key: 0,
-  class: "pv-jira"
-};
-const _hoisted_7$2 = {
-  key: 1,
-  class: "pv-status"
-};
-const _hoisted_8$2 = {
-  key: 0,
-  class: "pv-slug"
-};
-const _hoisted_9$2 = { class: "pv-metrics" };
-const _hoisted_10$2 = { class: "pv-metric" };
-const _hoisted_11$2 = { class: "pv-metric-value" };
-const _hoisted_12$2 = { class: "pv-metric" };
-const _hoisted_13$2 = { class: "pv-metric-value" };
-const _hoisted_14$2 = { class: "pv-metric" };
-const _hoisted_15$2 = { class: "pv-metric-value" };
-const _hoisted_16$2 = { class: "pv-actions" };
-const _hoisted_17$2 = { class: "pv-btn pv-hide-closed-toggle" };
-const _hoisted_18$2 = ["checked"];
-const _hoisted_19$2 = {
-  key: 0,
-  class: "pv-docs"
-};
-const _hoisted_20$2 = { class: "pv-docs-grid" };
-const _hoisted_21$2 = ["data-open-file"];
-const _hoisted_22$2 = { class: "pv-doc-title" };
-const _hoisted_23$2 = {
-  key: 0,
-  class: "pv-doc-desc"
-};
-const _hoisted_24$2 = {
-  key: 1,
-  class: "pv-doc-meta"
-};
-const _hoisted_25$2 = ["data-open-file"];
-const _hoisted_26$2 = { class: "pv-doc-title" };
-const _hoisted_27$2 = {
-  key: 0,
-  class: "pv-doc-desc"
-};
-const _hoisted_28$2 = {
-  key: 1,
-  class: "pv-doc-meta"
-};
-const _hoisted_29$2 = {
-  key: 0,
-  class: "pv-docs-other"
-};
-const _hoisted_30$2 = { class: "pv-docs-grid" };
-const _hoisted_31$2 = ["data-open-file"];
-const _hoisted_32$2 = { class: "pv-doc-title" };
-const _hoisted_33$2 = {
-  key: 0,
-  class: "pv-doc-desc"
-};
-const _hoisted_34$1 = {
-  key: 1,
-  class: "pv-doc-meta"
-};
-const _hoisted_35$1 = {
-  key: 1,
-  class: "pv-section"
-};
-const _hoisted_36$1 = { class: "pv-trees" };
-const _hoisted_37$1 = {
-  key: 2,
-  class: "pv-section pv-closed"
-};
-const _hoisted_38$1 = { class: "pv-section-head" };
-const _hoisted_39$1 = { class: "pv-closed-list" };
-const _sfc_main$5 = /* @__PURE__ */ defineComponent({
-  __name: "ProjectView",
-  props: {
-    resource: {}
-  },
-  setup(__props) {
-    const props = __props;
-    const ws = useWorkspaceStore();
-    const projects = useProjectsStore();
-    const nt2 = useNewTaskStore();
-    const slug = computed(
-      () => props.resource.kind === "project" ? props.resource.slug : ""
-    );
-    const liveKey = computed(() => `project:${slug.value}`);
-    const { entry } = useResource(liveKey, {
-      topics: ["tasks"],
-      fetch: async () => {
-        if (props.resource.kind !== "project") return null;
-        const s = slug.value;
-        const r = await fetch(`/api/projects/${encodeURIComponent(s)}`);
-        return r.ok ? r.json() : null;
-      }
-    }, { keepAliveAware: true });
-    const summary = computed(() => {
-      var _a2;
-      const data = (_a2 = entry.value) == null ? void 0 : _a2.data;
-      return (data == null ? void 0 : data.ok) && data.summary ? data.summary : null;
-    });
-    const loadError = computed(() => {
-      var _a2;
-      return ((_a2 = entry.value) == null ? void 0 : _a2.error) ?? null;
-    });
-    const expanded = computed(() => projects.getExpansion(slug.value));
-    const hideClosed = computed(() => projects.getHideClosed(slug.value));
-    function toggleExpand(taskId) {
-      const exp = projects.getExpansion(slug.value);
-      exp[taskId] = !exp[taskId];
-    }
-    function toggleHideClosed() {
-      projects.setHideClosed(slug.value, !hideClosed.value);
-    }
-    const displayName = computed(
-      () => {
-        var _a2;
-        return ((_a2 = summary.value) == null ? void 0 : _a2.title) || (slug.value === "" ? "(Unassigned)" : slug.value);
-      }
-    );
-    const medClose = computed(() => {
-      var _a2, _b;
-      return fmtDaysHours(((_b = (_a2 = summary.value) == null ? void 0 : _a2.metrics) == null ? void 0 : _b.medianCloseTimeMs) || 0);
-    });
-    const medAge = computed(() => {
-      var _a2, _b;
-      return fmtDaysHours(((_b = (_a2 = summary.value) == null ? void 0 : _a2.metrics) == null ? void 0 : _b.medianActiveAgeMs) || 0);
-    });
-    const leavesCount = computed(() => {
-      var _a2, _b;
-      return ((_b = (_a2 = summary.value) == null ? void 0 : _a2.leaves) == null ? void 0 : _b.length) ?? 0;
-    });
-    const docs = computed(() => {
-      var _a2;
-      return ((_a2 = summary.value) == null ? void 0 : _a2.docs) ?? { primary: [], fdps: [], other: [] };
-    });
-    const hasDocs = computed(
-      () => docs.value.primary.length > 0 || docs.value.fdps.length > 0 || docs.value.other.length > 0
-    );
-    const familiesFiltered = computed(() => {
-      var _a2;
-      const fam = ((_a2 = summary.value) == null ? void 0 : _a2.families) ?? [];
-      return hideClosed.value ? fam.filter((t) => !(t.closed && t.closed.status)) : fam;
-    });
-    const familyFlat = computed(() => {
-      if (!familiesFiltered.value.length) return [];
-      const tree = buildTaskTree(familiesFiltered.value);
-      const exp = expanded.value;
-      const result = [];
-      const seen = {};
-      function walk(node, depth) {
-        if (seen[node.id] || depth > 32) return;
-        seen[node.id] = true;
-        const kids = tree.childrenOf[node.id] || [];
-        const isExpanded = !!exp[node.id];
-        result.push({ task: node, depth, hasChildren: kids.length > 0, isExpanded });
-        if (kids.length > 0 && isExpanded) {
-          for (const kid of kids) walk(kid, depth + 1);
-        }
-      }
-      for (const root of tree.roots) walk(root, 0);
-      return result;
-    });
-    const closedTasks = computed(
-      () => {
-        var _a2;
-        return hideClosed.value ? [] : ((_a2 = summary.value) == null ? void 0 : _a2.closedTasks) ?? [];
-      }
-    );
-    function openNewTask() {
-      nt2.open({ project: slug.value });
-    }
-    function openFile(path) {
-      ws.open({ kind: "file", path }, { preview: true });
-    }
-    function onDocClick(ev) {
-      const btn = ev.target.closest("[data-open-file]");
-      if (!btn) return;
-      ev.preventDefault();
-      const path = btn.getAttribute("data-open-file") ?? "";
-      if (path) openFile(path);
-    }
-    function docTitle(doc2) {
-      return doc2.title || doc2.filename || "(untitled)";
-    }
-    function docMeta(doc2) {
-      const parts = [];
-      if (doc2.doc_type) parts.push(doc2.doc_type);
-      if (doc2.last_updated) parts.push(doc2.last_updated);
-      return parts.join(" · ");
-    }
-    function openTask(taskId) {
-      ws.open({ kind: "envelope", taskId }, { preview: true });
-    }
-    watch(slug, () => {
-    });
-    return (_ctx, _cache) => {
-      return openBlock(), createElementBlock("div", {
-        class: "pv-root",
-        onClick: onDocClick
-      }, [
-        !summary.value && !loadError.value ? (openBlock(), createElementBlock("div", _hoisted_1$5, "Loading…")) : loadError.value ? (openBlock(), createElementBlock("div", _hoisted_2$4, [
-          createBaseVNode("span", null, "Error loading project: " + toDisplayString(loadError.value), 1)
-        ])) : summary.value ? (openBlock(), createElementBlock(Fragment, { key: 2 }, [
-          createBaseVNode("div", _hoisted_3$4, [
-            createBaseVNode("div", _hoisted_4$3, [
-              createBaseVNode("div", _hoisted_5$2, toDisplayString(displayName.value), 1),
-              summary.value.jira ? (openBlock(), createElementBlock("span", _hoisted_6$2, toDisplayString(summary.value.jira), 1)) : createCommentVNode("", true),
-              summary.value.status ? (openBlock(), createElementBlock("span", _hoisted_7$2, toDisplayString(summary.value.status), 1)) : createCommentVNode("", true)
-            ]),
-            summary.value.title && slug.value && slug.value !== "" ? (openBlock(), createElementBlock("div", _hoisted_8$2, toDisplayString(slug.value), 1)) : createCommentVNode("", true),
-            createBaseVNode("div", _hoisted_9$2, [
-              createBaseVNode("span", _hoisted_10$2, [
-                _cache[0] || (_cache[0] = createBaseVNode("span", { class: "pv-metric-label" }, "Median close time", -1)),
-                createBaseVNode("span", _hoisted_11$2, toDisplayString(medClose.value), 1)
-              ]),
-              createBaseVNode("span", _hoisted_12$2, [
-                _cache[1] || (_cache[1] = createBaseVNode("span", { class: "pv-metric-label" }, "Median active age", -1)),
-                createBaseVNode("span", _hoisted_13$2, toDisplayString(medAge.value), 1)
-              ]),
-              createBaseVNode("span", _hoisted_14$2, [
-                _cache[2] || (_cache[2] = createBaseVNode("span", { class: "pv-metric-label" }, "Active leaves", -1)),
-                createBaseVNode("span", _hoisted_15$2, toDisplayString(leavesCount.value), 1)
-              ])
-            ]),
-            createBaseVNode("div", _hoisted_16$2, [
-              slug.value && slug.value !== "" ? (openBlock(), createElementBlock("button", {
-                key: 0,
-                type: "button",
-                class: "pv-btn pv-btn-primary",
-                onClick: withModifiers(openNewTask, ["stop"])
-              }, "+ New task here")) : createCommentVNode("", true),
-              createBaseVNode("label", _hoisted_17$2, [
-                createBaseVNode("input", {
-                  type: "checkbox",
-                  checked: hideClosed.value,
-                  onChange: toggleHideClosed
-                }, null, 40, _hoisted_18$2),
-                _cache[3] || (_cache[3] = createBaseVNode("span", null, "Hide closed", -1))
-              ])
-            ])
-          ]),
-          hasDocs.value ? (openBlock(), createElementBlock("div", _hoisted_19$2, [
-            _cache[4] || (_cache[4] = createBaseVNode("div", { class: "pv-section-head" }, "Documents", -1)),
-            createBaseVNode("div", _hoisted_20$2, [
-              (openBlock(true), createElementBlock(Fragment, null, renderList(docs.value.primary, (doc2) => {
-                return openBlock(), createElementBlock("button", {
-                  key: doc2.path,
-                  type: "button",
-                  class: "pv-doc-card kind-primary",
-                  "data-open-file": doc2.path
-                }, [
-                  createBaseVNode("div", _hoisted_22$2, toDisplayString(docTitle(doc2)), 1),
-                  doc2.description ? (openBlock(), createElementBlock("div", _hoisted_23$2, toDisplayString(doc2.description.slice(0, 140)), 1)) : createCommentVNode("", true),
-                  docMeta(doc2) ? (openBlock(), createElementBlock("div", _hoisted_24$2, toDisplayString(docMeta(doc2)), 1)) : createCommentVNode("", true)
-                ], 8, _hoisted_21$2);
-              }), 128)),
-              (openBlock(true), createElementBlock(Fragment, null, renderList(docs.value.fdps, (doc2) => {
-                return openBlock(), createElementBlock("button", {
-                  key: doc2.path,
-                  type: "button",
-                  class: "pv-doc-card kind-fdp",
-                  "data-open-file": doc2.path
-                }, [
-                  createBaseVNode("div", _hoisted_26$2, toDisplayString(docTitle(doc2)), 1),
-                  doc2.description ? (openBlock(), createElementBlock("div", _hoisted_27$2, toDisplayString(doc2.description.slice(0, 140)), 1)) : createCommentVNode("", true),
-                  docMeta(doc2) ? (openBlock(), createElementBlock("div", _hoisted_28$2, toDisplayString(docMeta(doc2)), 1)) : createCommentVNode("", true)
-                ], 8, _hoisted_25$2);
-              }), 128))
-            ]),
-            docs.value.other.length ? (openBlock(), createElementBlock("details", _hoisted_29$2, [
-              createBaseVNode("summary", null, "Other docs (" + toDisplayString(docs.value.other.length) + ")", 1),
-              createBaseVNode("div", _hoisted_30$2, [
-                (openBlock(true), createElementBlock(Fragment, null, renderList(docs.value.other, (doc2) => {
-                  return openBlock(), createElementBlock("button", {
-                    key: doc2.path,
-                    type: "button",
-                    class: "pv-doc-card kind-other",
-                    "data-open-file": doc2.path
-                  }, [
-                    createBaseVNode("div", _hoisted_32$2, toDisplayString(docTitle(doc2)), 1),
-                    doc2.description ? (openBlock(), createElementBlock("div", _hoisted_33$2, toDisplayString(doc2.description.slice(0, 140)), 1)) : createCommentVNode("", true),
-                    docMeta(doc2) ? (openBlock(), createElementBlock("div", _hoisted_34$1, toDisplayString(docMeta(doc2)), 1)) : createCommentVNode("", true)
-                  ], 8, _hoisted_31$2);
-                }), 128))
-              ])
-            ])) : createCommentVNode("", true)
-          ])) : createCommentVNode("", true),
-          familyFlat.value.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_35$1, [
-            _cache[5] || (_cache[5] = createBaseVNode("div", { class: "pv-section-head" }, "Family trees", -1)),
-            createBaseVNode("div", _hoisted_36$1, [
-              (openBlock(true), createElementBlock(Fragment, null, renderList(familyFlat.value, (flatRow) => {
-                return openBlock(), createBlock(_sfc_main$s, {
-                  key: flatRow.task.id,
-                  task: flatRow.task,
-                  depth: flatRow.depth,
-                  marker: flatRow.depth === 0 ? "●" : "└",
-                  hasChildren: flatRow.hasChildren,
-                  isExpanded: flatRow.isExpanded,
-                  onOpen: openTask,
-                  onToggle: toggleExpand
-                }, null, 8, ["task", "depth", "marker", "hasChildren", "isExpanded"]);
-              }), 128))
-            ])
-          ])) : createCommentVNode("", true),
-          closedTasks.value.length > 0 ? (openBlock(), createElementBlock("details", _hoisted_37$1, [
-            createBaseVNode("summary", _hoisted_38$1, "Closed (" + toDisplayString(closedTasks.value.length) + ")", 1),
-            createBaseVNode("div", _hoisted_39$1, [
-              (openBlock(true), createElementBlock(Fragment, null, renderList(closedTasks.value, (t) => {
-                return openBlock(), createBlock(_sfc_main$s, {
-                  key: t.id,
-                  task: t,
-                  depth: 0,
-                  onOpen: openTask
-                }, null, 8, ["task"]);
-              }), 128))
-            ])
-          ])) : createCommentVNode("", true)
-        ], 64)) : createCommentVNode("", true)
-      ]);
-    };
-  }
-});
-const ProjectView = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["__scopeId", "data-v-f580ba3f"]]);
 const registry = {
-  chat: _sfc_main$v,
+  chat: _sfc_main$u,
   dashboard: DashboardView,
   envelope: EnvelopeView,
   file: FileView,
-  legacy: _sfc_main$6,
-  project: ProjectView
+  files: _sfc_main$8,
+  project: ProjectView,
+  tasks: _sfc_main$5
 };
 function getViewComponent(kind) {
   return registry[kind] ?? null;
@@ -27112,34 +27229,25 @@ const _sfc_main$4 = /* @__PURE__ */ defineComponent({
       if (!props.activeRef) return null;
       return getViewComponent(props.activeRef.kind);
     });
-    const isLegacy = computed(() => {
-      var _a2;
-      return ((_a2 = props.activeRef) == null ? void 0 : _a2.kind) === "legacy";
-    });
     const cacheKey = computed(() => props.activeRef ? refKey(props.activeRef) : "");
     return (_ctx, _cache) => {
       return openBlock(), createElementBlock("div", _hoisted_1$4, [
-        __props.activeRef && viewComponent.value ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-          isLegacy.value ? (openBlock(), createBlock(resolveDynamicComponent(viewComponent.value), {
-            key: 0,
+        __props.activeRef && viewComponent.value ? (openBlock(), createBlock(KeepAlive, {
+          key: 0,
+          max: 8
+        }, [
+          (openBlock(), createBlock(resolveDynamicComponent(viewComponent.value), {
+            key: cacheKey.value,
             resource: __props.activeRef
-          }, null, 8, ["resource"])) : (openBlock(), createBlock(KeepAlive, {
-            key: 1,
-            max: 8
-          }, [
-            (openBlock(), createBlock(resolveDynamicComponent(viewComponent.value), {
-              key: cacheKey.value,
-              resource: __props.activeRef
-            }, null, 8, ["resource"]))
-          ], 1024))
-        ], 64)) : __props.activeRef && !viewComponent.value ? (openBlock(), createElementBlock("div", _hoisted_2$3, [
+          }, null, 8, ["resource"]))
+        ], 1024)) : __props.activeRef && !viewComponent.value ? (openBlock(), createElementBlock("div", _hoisted_2$3, [
           createBaseVNode("span", _hoisted_3$3, toDisplayString(__props.activeRef.kind) + " — not available yet", 1)
         ])) : (openBlock(), createElementBlock("div", _hoisted_4$2))
       ]);
     };
   }
 });
-const ViewHost = /* @__PURE__ */ _export_sfc(_sfc_main$4, [["__scopeId", "data-v-e03e5fc1"]]);
+const ViewHost = /* @__PURE__ */ _export_sfc(_sfc_main$4, [["__scopeId", "data-v-28555717"]]);
 const _hoisted_1$3 = { class: "workspace" };
 const _hoisted_2$2 = { class: "workspace-body" };
 const _hoisted_3$2 = {
@@ -27506,7 +27614,7 @@ const _sfc_main$2 = /* @__PURE__ */ defineComponent({
       }
     }
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$Q, {
+      return openBlock(), createBlock(_sfc_main$P, {
         id: "new-task-modal",
         open: unref(nt2).isOpen,
         title: modalTitle.value,
@@ -28029,7 +28137,7 @@ const _sfc_main$1 = /* @__PURE__ */ defineComponent({
       triggerSearch(draftQuery.value || ks.currentQuery);
     }
     return (_ctx, _cache) => {
-      return openBlock(), createBlock(_sfc_main$Q, {
+      return openBlock(), createBlock(_sfc_main$P, {
         open: unref(ks).isOpen,
         size: "lg",
         title: "Search Knowledge",
@@ -28269,16 +28377,16 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
     });
     return (_ctx, _cache) => {
       return openBlock(), createElementBlock(Fragment, null, [
-        createVNode(_sfc_main$O),
+        createVNode(_sfc_main$N),
         createVNode(_sfc_main$2),
         createVNode(_sfc_main$1),
-        createVNode(_sfc_main$N),
+        createVNode(_sfc_main$M),
         createBaseVNode("main", _hoisted_1, [
           createVNode(Workspace)
         ]),
-        createVNode(_sfc_main$M),
-        createVNode(_sfc_main$J),
-        createVNode(_sfc_main$G)
+        createVNode(_sfc_main$L),
+        createVNode(_sfc_main$I),
+        createVNode(_sfc_main$F)
       ], 64);
     };
   }

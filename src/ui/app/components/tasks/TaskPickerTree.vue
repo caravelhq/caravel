@@ -24,7 +24,7 @@ const treeEl = ref<HTMLElement | null>(null);
 // Pass opts.group = the other group so open() always targets across groups,
 // regardless of which group currently has focus.
 const pickerGroup = computed((): 0 | 1 => {
-  const key = refKey({ kind: "legacy", page: "tasks" });
+  const key = refKey({ kind: "tasks" });
   const idx = ws.tabs.findIndex((t) => refKey(t) === key);
   return idx >= 0 ? ws.tabGroup(idx) : 0;
 });

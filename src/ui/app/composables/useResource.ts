@@ -25,24 +25,29 @@ export function useResource(
     // Inside KeepAlive: onMounted fires first, then onActivated fires on the same tick.
     // We track this to skip the double-bind on first mount.
     let skipNextActivated = false;
+    // M2: guard against double-unbind. KeepAlive :max eviction or group unmount can call
+    // onDeactivated followed by onBeforeUnmount on the same instance; without this flag
+    // both would decrement the refcount, stealing a bind held by another component
+    // (e.g. TabStrip's app-lifetime bind on tasks:list).
+    let bound = false;
 
     onMounted(() => {
       skipNextActivated = true;
-      live.bind(resolvedKey(), spec);
+      if (!bound) { bound = true; live.bind(resolvedKey(), spec); }
     });
 
     onActivated(() => {
       if (skipNextActivated) { skipNextActivated = false; return; }
-      live.bind(resolvedKey(), spec);
+      if (!bound) { bound = true; live.bind(resolvedKey(), spec); }
     });
 
     onDeactivated(() => {
       skipNextActivated = false;
-      live.unbind(resolvedKey());
+      if (bound) { bound = false; live.unbind(resolvedKey()); }
     });
 
     onBeforeUnmount(() => {
-      live.unbind(resolvedKey());
+      if (bound) { bound = false; live.unbind(resolvedKey()); }
     });
   } else {
     onMounted(() => {

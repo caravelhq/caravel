@@ -59,7 +59,7 @@ function openRow(id: string): void {
 }
 
 function openAllTasks(): void {
-  const ref = { kind: "legacy", page: "tasks" } as const;
+  const ref = { kind: "tasks" } as const;
   workspace.open(ref);
   workspace.pin(workspace.refKey(ref));
 }

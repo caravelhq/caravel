@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { onMounted, onActivated } from "vue";
 import { useWorkspaceStore } from "../stores/workspace";
 import { useFilesStore } from "../stores/files";
 import FileBranchSelect from "../components/files/FileBranchSelect.vue";
@@ -47,6 +47,11 @@ onMounted(async () => {
     await files.loadDirectory(files.currentDir);
   }
 });
+
+// M3: under KeepAlive (enabled in Phase 6 step 2), FilesPage is not remounted on tab switch —
+// revalidate the directory listing on each activation so the picker reflects changes made by
+// other agents while it was deactivated. No spinner reset: entries swap in place.
+onActivated(() => { void files.loadDirectory(files.currentDir); });
 </script>
 
 <template>

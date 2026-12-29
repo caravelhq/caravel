@@ -153,7 +153,7 @@ function updateRaText(text: string | null, filePath: string | null): void {
   const focused = ws.focusedActiveRef;
   if (!focused) return;
   const isFocusedFile = focused.kind === "file" && focused.path === props.path;
-  const isFocusedLegacyTasks = focused.kind === "legacy" && focused.page === "tasks";
+  const isFocusedLegacyTasks = focused.kind === "tasks";
   if (isFocusedFile || isFocusedLegacyTasks) {
     ui.raText = text;
     ui.raFilePath = isFocusedFile && filePath ? filePath : null;

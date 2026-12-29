@@ -146,18 +146,18 @@
    lifted button top = bar top (flush with .workspace — no clip). The companion
    z-index:1 on .tab-strip-outer ensures the button paints above workspace-body
    content when it overflows downward. */
-.open-menu[data-v-c0b112e3] {
+.open-menu[data-v-8c651c08] {
   position: absolute;
   top: 2px;
   left: 50%;
   transform: translateX(-50%);
 }
-.open-menu-ship[data-v-c0b112e3] {
+.open-menu-ship[data-v-8c651c08] {
   display: block;
 }
 /* WAL-138: matches the footer dock buttons (.global-voice-task) — same green,
    same translucent fill and blur, same lift on hover — at tab-strip scale. */
-.open-menu-btn[data-v-c0b112e3] {
+.open-menu-btn[data-v-8c651c08] {
   flex: 0 0 auto;
   width: 42px;
   height: 42px;
@@ -173,17 +173,17 @@
   justify-content: center;
   transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
 }
-.open-menu-btn[data-v-c0b112e3]:hover {
+.open-menu-btn[data-v-8c651c08]:hover {
   transform: translateY(-2px);
   background: #0d2a2acc;
   border-color: #6ee7b777;
 }
-.open-menu-btn[aria-expanded="true"][data-v-c0b112e3] {
+.open-menu-btn[aria-expanded="true"][data-v-8c651c08] {
   background: #0d2a2acc;
   border-color: #6ee7b7aa;
   transform: translateY(-2px);
 }
-.om-section-label[data-v-c0b112e3] {
+.om-section-label[data-v-8c651c08] {
   padding: 6px 14px 3px;
   font-size: 10px;
   letter-spacing: 0.08em;
@@ -192,29 +192,29 @@
   pointer-events: none;
   user-select: none;
 }
-.om-item-disabled[data-v-c0b112e3] {
+.om-item-disabled[data-v-8c651c08] {
   opacity: 0.35;
   cursor: default;
 }
-.om-item-recent[data-v-c0b112e3] {
+.om-item-recent[data-v-8c651c08] {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.om-item-label[data-v-c0b112e3] {
+.om-item-label[data-v-8c651c08] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
   flex: 1;
 }
-.om-glyph[data-v-c0b112e3] {
+.om-glyph[data-v-8c651c08] {
   font-size: 11px;
   opacity: 0.7;
   min-width: 14px;
   text-align: center;
 }
-.om-phase-tag[data-v-c0b112e3] {
+.om-phase-tag[data-v-8c651c08] {
   font-size: 10px;
   opacity: 0.7;
   margin-left: auto;
@@ -1318,24 +1318,24 @@
   margin-top: 4px;
 }
 
-.view-host[data-v-e03e5fc1] {
+.view-host[data-v-28555717] {
   flex: 1;
   min-height: 0;
   overflow: auto;
   display: flex;
   flex-direction: column;
 }
-.view-host-empty[data-v-e03e5fc1] {
+.view-host-empty[data-v-28555717] {
   flex: 1;
 }
-.view-host-unregistered[data-v-e03e5fc1] {
+.view-host-unregistered[data-v-28555717] {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0.45;
 }
-.view-host-unregistered-label[data-v-e03e5fc1] {
+.view-host-unregistered-label[data-v-28555717] {
   font-size: 0.85em;
   font-style: italic;
 }

@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory, type RouteLocationNormalized } from "vue-router";
-import { useWorkspaceStore, type WsSnapshot } from "../stores/workspace";
+import { useWorkspaceStore, type WsSnapshot, migrateWsSnapshot } from "../stores/workspace";
+import { useTasksStore } from "../stores/tasks";
 import type { ResourceRef } from "../workspace/refs";
 import { refKey } from "../workspace/refs";
 
@@ -46,7 +47,16 @@ const WS_RING_MAX = 50;
 type WsRing = Record<number, WsSnapshot>;
 
 function loadRing(): WsRing {
-  try { return JSON.parse(sessionStorage.getItem(WS_RING_KEY) ?? "{}") as WsRing; } catch { return {}; }
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(WS_RING_KEY) ?? "{}") as Record<number, unknown>;
+    // F3.2 / M1: migrate every stored snapshot so Back/Forward after a deploy never
+    // restores a snapshot containing legacy: refs (or the latent report: hole).
+    const result: WsRing = {};
+    for (const [id, snap] of Object.entries(raw)) {
+      result[Number(id)] = migrateWsSnapshot(snap);
+    }
+    return result;
+  } catch { return {}; }
 }
 
 function saveRing(ring: WsRing): void {
@@ -93,7 +103,7 @@ function taskSubView(path: string): "next" | "report" | null {
 function routeToRef(route: RouteLocationNormalized): ResourceRef | null {
   const p = route.path;
   if (p === "/dashboard" || p === "/") return { kind: "dashboard" };
-  if (p === "/tasks" || p === "/tasks/") return { kind: "legacy", page: "tasks" };
+  if (p === "/tasks" || p === "/tasks/") return { kind: "tasks" };
   // /tasks/:taskId/next and /tasks/:taskId/report — open the envelope (sub-view wired via intent)
   if (/^\/tasks\/TSK-[^/]+\/(next|report)$/.test(p)) {
     const parts = p.split("/");
@@ -104,13 +114,16 @@ function routeToRef(route: RouteLocationNormalized): ResourceRef | null {
     const taskId = p.slice("/tasks/".length);
     return { kind: "envelope", taskId };
   }
-  if (p.startsWith("/tasks/")) return { kind: "legacy", page: "tasks" };
-  if (p === "/chat") return { kind: "legacy", page: "chat" };
+  // S3: /tasks/<non-TSK garbage> catch-all → tasks: picker (same as bare /tasks)
+  if (p.startsWith("/tasks/")) return { kind: "tasks" };
+  // /chat — still resolves to the tasks: picker; the sub-tab is set in afterEach (S2).
+  // This keeps existing /chat bookmarks and restored ring snapshots working.
+  if (p === "/chat") return { kind: "tasks" };
   if (p.startsWith("/chat/")) {
     const chatId = decodeURIComponent(p.slice("/chat/".length));
     return { kind: "chat", chatId };
   }
-  if (p === "/files") return { kind: "legacy", page: "files" };
+  if (p === "/files") return { kind: "files" };
   if (p.startsWith("/files/")) {
     // Step 7: /files/<path> opens the file as a file: tab (step 6 converted Files to a pure picker).
     const filePath = decodeURIComponent(p.slice("/files/".length));
@@ -189,6 +202,15 @@ router.afterEach((to) => {
       }
     }
 
+    // S2: /chat bookmarks and direct URL navigations set the Tasks sub-tab to Chats.
+    // routeToRef returns tasks: for /chat so the picker opens; this side effect restores the view.
+    // Cannot misfire from syncWorkspaceUrl pushes: refToPath({kind:"tasks"}) is /tasks, not /chat.
+    // Accepted micro-regression: a restored ring snapshot that held legacy:chat now holds tasks:
+    // and restores to whatever tasksStore.view is; the sub-tab is not stored in the ref (DEC-0022).
+    if (to.path === "/chat") {
+      useTasksStore().view = "chats";
+    }
+
     // /tasks/:id deep links: viewer removed in Phase 4 step 4 — deep-link support is F15.
     // /files/<path> is handled by routeToRef returning a file: ref — ws.open above opens it.
     // files.currentPath hydration removed (step 7): the file tab is the canonical representation.
@@ -206,14 +228,8 @@ export function syncWorkspaceUrl(push: boolean): void {
   const focusedRef = ws.focusedActiveRef;
   if (!focusedRef) return;
 
-  let path: string;
-  if (focusedRef.kind === "legacy" && focusedRef.page === "tasks") {
-    // Phase 4 step 4: tasks page is a picker-only view; task content is in envelope: tabs.
-    path = "/tasks";
-  } else {
-    // legacy:files always maps to /files (step 7: the path no longer tracks an open file).
-    path = refToPath(focusedRef);
-  }
+  // tasks: and files: map directly to their paths (the legacy special-case is gone).
+  const path = refToPath(focusedRef);
 
   // Build ?side= from the non-focused group's active key when split.
   const otherGroup: 0 | 1 = ws.focused === 0 ? 1 : 0;
@@ -248,7 +264,8 @@ export function refToPath(ref: ResourceRef): string {
     case "report": return `/report/${encodeURIComponent(ref.taskId)}`;
     case "project": return `/project/${encodeURIComponent(ref.slug)}`;
     case "chat": return `/chat/${encodeURIComponent(ref.chatId)}`;
-    case "legacy": return `/${ref.page}`;
+    case "tasks": return "/tasks";
+    case "files": return "/files";
     default: return "/dashboard";
   }
 }
